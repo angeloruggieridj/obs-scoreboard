@@ -23,6 +23,8 @@ interface Tracked {
   settings: KeySettings;
   queued?: string; // last svg handed to the limiter
   confirming: boolean;
+  confirmSeq: number; // bumped whenever the prompt starts or ends; a timer only acts on its own
+  dead: boolean; // forgotten: nothing may paint it any more
 }
 
 type Schedule = (fn: () => void, ms: number) => unknown;
@@ -46,49 +48,64 @@ export class KeyController {
 
   // willAppear and didReceiveSettings: remember the settings, then repaint.
   async appear(action: KeyAction, settings: KeySettings): Promise<void> {
-    const tracked = this.keys.get(action.id) ?? { action, settings, confirming: false };
+    const tracked = this.keys.get(action.id) ?? { action, settings, confirming: false, confirmSeq: 0, dead: false };
     tracked.action = action;
     tracked.settings = settings;
     this.keys.set(action.id, tracked);
     this.render(tracked);
   }
 
-  forget(id: string): void { this.keys.delete(id); }
+  forget(id: string): void {
+    const tracked = this.keys.get(id);
+    if (tracked) {
+      tracked.dead = true;
+      tracked.confirmSeq++;
+    }
+    this.keys.delete(id);
+    this.limiter.cancel(id);
+    this.confirm.release(id);
+  }
 
   repaintAll(): void {
     for (const tracked of [...this.keys.values()]) this.render(tracked);
   }
 
   async press(action: KeyAction, settings: KeySettings): Promise<void> {
-    const tracked = this.keys.get(action.id) ?? { action, settings, confirming: false };
+    // A press racing a disappear must not bring the key back: use a local entry then.
+    const tracked = this.keys.get(action.id) ?? { action, settings, confirming: false, confirmSeq: 0, dead: true };
     tracked.action = action;
     tracked.settings = settings;
-    this.keys.set(action.id, tracked);
 
     const call = keyCommand(this.kind, settings);
     if (!call) return;
     if (this.kind === "match" && settings.op === "end-match") {
       if (!this.confirm.press(action.id)) {
         tracked.confirming = true;
+        const seq = ++tracked.confirmSeq;
         this.render(tracked);
         this.schedule(() => {
-          if (!tracked.confirming) return;
+          if (tracked.confirmSeq !== seq) return;
           tracked.confirming = false;
           this.render(tracked);
         }, CONFIRM_WINDOW_MS);
         return;
       }
       tracked.confirming = false;
+      tracked.confirmSeq++;
       this.render(tracked);
     }
-    const result = await this.vendor.request(call.type, call.data);
-    if (result.result !== "ok") {
+    try {
+      const result = await this.vendor.request(call.type, call.data);
+      if (result.result === "ok") return;
       this.log(`obs-scoreboard: ${call.type} answered ${result.result}${result.error ? `: ${result.error}` : ""}`);
-      await action.showAlert();
+    } catch (err) {
+      this.log(`obs-scoreboard: ${call.type} failed: ${String(err)}`);
     }
+    await action.showAlert();
   }
 
   private render(tracked: Tracked): void {
+    if (tracked.dead) return;
     const s = tracked.settings;
     const connected = this.cache.connected();
     const text = keyText(this.kind, s, this.cache);

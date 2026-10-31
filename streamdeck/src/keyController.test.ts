@@ -65,6 +65,8 @@ describe("KeyController", () => {
     const { vendor, ctl, action, advance } = setup("match");
     vendor.setConnected(true);
     const a = action("m");
+    await ctl.appear(a, { op: "end-match" });
+    advance(200);
     await ctl.press(a, { op: "end-match" });
     await flush();
     expect(vendor.calls.length).toBe(0);
@@ -169,5 +171,103 @@ describe("KeyController", () => {
     state({ clock: "09:09" });
     await flush();
     expect(a.setImage.mock.calls.length).toBe(n);
+  });
+
+  it("a stale PRESS AGAIN timer does not wipe a fresh prompt", async () => {
+    const { vendor, ctl, action, advance } = setup("match");
+    vendor.setConnected(true);
+    const a = action("m");
+    const st = { op: "end-match" };
+    await ctl.appear(a, st);
+    await ctl.press(a, st); // t=0, timer T1 at 3000
+    advance(2900);
+    await ctl.press(a, st); // sends EndMatch
+    advance(50);
+    await ctl.press(a, st); // t=2950: a new first press, prompt shown again
+    advance(100); // t=3050: T1 fires
+    await flush();
+    advance(150);
+    await flush();
+    expect(vendor.calls.map((c) => c.type)).toEqual(["EndMatch"]);
+    expect(a.images[a.images.length - 1]).toContain("PRESS AGAIN");
+  });
+
+  it("a paint pending at forget time never reaches setImage", async () => {
+    const { vendor, ctl, action, state, advance } = setup("display");
+    vendor.setConnected(true);
+    const a = action("d");
+    await ctl.appear(a, {});
+    state({ clock: "01:01" }); // throttled: pending
+    ctl.forget(a.id);
+    advance(500);
+    await flush();
+    expect(a.setImage).toHaveBeenCalledTimes(1);
+  });
+
+  it("a confirm timer of a forgotten key paints nothing", async () => {
+    const { vendor, ctl, action, advance } = setup("match");
+    vendor.setConnected(true);
+    const a = action("m");
+    await ctl.appear(a, { op: "end-match" });
+    await ctl.press(a, { op: "end-match" });
+    const n = a.setImage.mock.calls.length;
+    ctl.forget(a.id);
+    advance(5000);
+    await flush();
+    expect(a.setImage.mock.calls.length).toBe(n);
+  });
+
+  it("a press on a forgotten key does not re-register it", async () => {
+    const { vendor, ctl, action, state, advance } = setup("counter");
+    vendor.setConnected(true);
+    const a = action("c");
+    await ctl.appear(a, { team: "home", stat: "shots" });
+    ctl.forget(a.id);
+    await ctl.press(a, { team: "home", stat: "shots" });
+    advance(500);
+    const n = a.setImage.mock.calls.length;
+    state({ "home.shots": "9" });
+    advance(500);
+    await flush();
+    expect(a.setImage.mock.calls.length).toBe(n);
+  });
+
+  it("a request that throws alerts and logs", async () => {
+    const { vendor, action } = setup("counter");
+    const logs: string[] = [];
+    vendor.request = async () => { throw new Error("boom"); };
+    const ctl = new KeyController(vendor, new FieldCache(vendor), new RepaintLimiter(), "counter", undefined, undefined, (m) => logs.push(m));
+    const a = action("c");
+    await ctl.press(a, { team: "home", stat: "shots" });
+    expect(a.showAlert).toHaveBeenCalledTimes(1);
+    expect(logs.length).toBe(1);
+  });
+
+  it("an error result alerts and logs; a confirmation result alerts", async () => {
+    const { vendor, action } = setup("counter");
+    const logs: string[] = [];
+    const ctl = new KeyController(vendor, new FieldCache(vendor), new RepaintLimiter(), "counter", undefined, undefined, (m) => logs.push(m));
+    const a = action("c");
+    vendor.throwOn.add("AddStat");
+    await ctl.press(a, { team: "home", stat: "shots" });
+    expect(a.showAlert).toHaveBeenCalledTimes(1);
+    expect(logs.length).toBe(1);
+    vendor.throwOn.clear();
+    vendor.replies["AddStat"] = { result: "confirmation" };
+    await ctl.press(a, { team: "home", stat: "shots" });
+    expect(a.showAlert).toHaveBeenCalledTimes(2);
+  });
+
+  it("a settings change repaints with the new settings", async () => {
+    const { vendor, ctl, action, state, advance } = setup("counter");
+    vendor.setConnected(true);
+    state({ "home.score": "3", "away.score": "5" });
+    const a = action("c");
+    await ctl.appear(a, { team: "home", stat: "score" });
+    advance(200);
+    await ctl.appear(a, { team: "away", stat: "score" });
+    advance(200);
+    await flush();
+    expect(a.images[a.images.length - 1]).toContain(">5<");
   });
 });

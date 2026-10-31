@@ -46,6 +46,12 @@ export class RepaintLimiter {
     }
   }
 
+  // Drops a paint still waiting for its interval (the key disappeared).
+  cancel(keyId: string): void {
+    const st = this.keys.get(keyId);
+    if (st) st.pending = null;
+  }
+
   private run(st: KeyState, paint: Paint): void {
     st.lastPaint = this.now();
     try {

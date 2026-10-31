@@ -62,6 +62,8 @@ export class ConfirmPress {
     private readonly now: () => number = Date.now,
   ) {}
 
+  release(keyId: string): void { this.last.delete(keyId); }
+
   press(keyId: string): boolean {
     const t = this.now();
     const prev = this.last.get(keyId);

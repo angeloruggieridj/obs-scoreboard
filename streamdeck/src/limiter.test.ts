@@ -80,4 +80,14 @@ describe("RepaintLimiter", () => {
     expect(painted).toEqual([2]);
     await Promise.resolve();
   });
+
+  it("cancel drops a pending paint", () => {
+    const { limiter, advance } = rig();
+    const painted: string[] = [];
+    limiter.submit("k", () => { painted.push("1"); });
+    limiter.submit("k", () => { painted.push("2"); });
+    limiter.cancel("k");
+    advance(500);
+    expect(painted).toEqual(["1"]);
+  });
 });
