@@ -1,0 +1,80 @@
+<!doctype html>
+<html>
+  <head lang="en">
+    <title>obs-scoreboard — Match</title>
+    <meta charset="utf-8" />
+    <style>[hidden] { display: none !important; }</style>
+    <script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+    <script src="keytext.js"></script>
+  </head>
+  <body>
+    <sdpi-item label="Operation">
+      <sdpi-select setting="op" default="period-next">
+        <option value="period-next">Next period</option>
+        <option value="period-prev">Previous period</option>
+        <option value="penalty-add">Add penalty</option>
+        <option value="penalty-edit">Edit penalty</option>
+        <option value="penalty-cancel">Cancel penalty</option>
+        <option value="penalty-cancel-active">Cancel running penalty</option>
+        <option value="stoppage-set">Set stoppage</option>
+        <option value="stoppage-add">Add stoppage</option>
+        <option value="set-team-name">Set team name</option>
+        <option value="end-match">End match (press twice)</option>
+        <option value="new-match">New match</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Sport" data-ops="new-match">
+      <sdpi-textfield setting="sport" default="ice_hockey"></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Confirmed" data-ops="period-next period-prev new-match">
+      <sdpi-checkbox setting="confirmed" default="false"></sdpi-checkbox>
+    </sdpi-item>
+    <sdpi-item label="Team" data-ops="penalty-add penalty-cancel-active set-team-name">
+      <sdpi-select setting="team" default="home">
+        <option value="home">Home</option>
+        <option value="away">Away</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Player" data-ops="penalty-add">
+      <sdpi-textfield setting="player" default=""></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Option" data-ops="penalty-add">
+      <sdpi-select setting="option" default="2">
+        <option value="2">2:00</option>
+        <option value="5">5:00</option>
+        <option value="10">10:00</option>
+        <option value="2+2">2:00 + 2:00</option>
+        <option value="2+5">2:00 + 5:00</option>
+        <option value="2+10">2:00 + 10:00</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Penalty id" data-ops="penalty-edit penalty-cancel">
+      <sdpi-textfield setting="id" type="number" default="0"></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Tenths of a second" data-ops="penalty-edit">
+      <sdpi-textfield setting="tenths" type="number" default="0"></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Slot" data-ops="penalty-cancel-active">
+      <sdpi-textfield setting="slot" type="number" default="0"></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Minutes" data-ops="stoppage-set stoppage-add">
+      <sdpi-textfield setting="minutes" type="number" default="0"></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Name" data-ops="set-team-name">
+      <sdpi-textfield setting="name" default=""></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Text">
+      <sdpi-textfield setting="text" default=""></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Insert value">
+      <select id="insert"><option value="">Choose a value…</option></select>
+    </sdpi-item>
+    <sdpi-item label="Preview"><div id="preview"></div></sdpi-item>
+    <sdpi-item label="Caption">
+      <sdpi-textfield setting="caption" default=""></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Running color"><sdpi-color setting="runColor"></sdpi-color></sdpi-item>
+    <sdpi-item label="Stopped color"><sdpi-color setting="stopColor"></sdpi-color></sdpi-item>
+    <sdpi-item label="Text color"><sdpi-color setting="textColor"></sdpi-color></sdpi-item>
+  </body>
+</html>

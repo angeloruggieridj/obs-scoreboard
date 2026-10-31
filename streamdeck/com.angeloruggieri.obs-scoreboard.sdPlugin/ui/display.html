@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+  <head lang="en">
+    <title>obs-scoreboard — Display</title>
+    <meta charset="utf-8" />
+    <style>[hidden] { display: none !important; }</style>
+    <script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+    <script src="keytext.js"></script>
+  </head>
+  <body>
+    <sdpi-item label="Text">
+      <sdpi-textfield setting="text" default=""></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Insert value">
+      <select id="insert"><option value="">Choose a value…</option></select>
+    </sdpi-item>
+    <sdpi-item label="Preview"><div id="preview"></div></sdpi-item>
+    <sdpi-item label="Caption">
+      <sdpi-textfield setting="caption" default=""></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Running color"><sdpi-color setting="runColor"></sdpi-color></sdpi-item>
+    <sdpi-item label="Stopped color"><sdpi-color setting="stopColor"></sdpi-color></sdpi-item>
+    <sdpi-item label="Text color"><sdpi-color setting="textColor"></sdpi-color></sdpi-item>
+  </body>
+</html>

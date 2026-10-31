@@ -282,6 +282,66 @@
       ],
       "Tooltip": "Start a new match for a sport. If the key alerts, tick Confirmed in its settings and press again",
       "PropertyInspectorPath": "ui/new-match.html"
+    },
+    {
+      "UUID": "com.angeloruggieri.obs-scoreboard.display",
+      "Name": "Display",
+      "Icon": "imgs/actions/stat/icon",
+      "States": [
+        {
+          "Image": "imgs/actions/stat/key"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "Tooltip": "Show any scoreboard values on a key",
+      "PropertyInspectorPath": "ui/display.html"
+    },
+    {
+      "UUID": "com.angeloruggieri.obs-scoreboard.clock",
+      "Name": "Clock Key",
+      "Icon": "imgs/actions/clock-toggle/icon",
+      "States": [
+        {
+          "Image": "imgs/actions/clock-toggle/key"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "Tooltip": "Clock key with a live value and an operation",
+      "PropertyInspectorPath": "ui/clock.html"
+    },
+    {
+      "UUID": "com.angeloruggieri.obs-scoreboard.counter",
+      "Name": "Counter",
+      "Icon": "imgs/actions/stat/icon",
+      "States": [
+        {
+          "Image": "imgs/actions/stat/key"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "Tooltip": "Counter key with a live value",
+      "PropertyInspectorPath": "ui/counter.html"
+    },
+    {
+      "UUID": "com.angeloruggieri.obs-scoreboard.match",
+      "Name": "Match Key",
+      "Icon": "imgs/actions/period-next/icon",
+      "States": [
+        {
+          "Image": "imgs/actions/period-next/key"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "Tooltip": "Match operation key with a live value",
+      "PropertyInspectorPath": "ui/match.html"
     }
   ],
   "Category": "ScoreBoard for OBS",
