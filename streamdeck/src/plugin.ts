@@ -24,6 +24,7 @@ import {
 	StoppageSetAction,
 } from "./actions";
 import { FeedbackHub } from "./feedback";
+import { FieldCache } from "./fields";
 import { ObsVendorClient, type VendorConfig } from "./vendor";
 
 // Host/port/password are written to the global settings by the property inspector (Task 7.2.6).
@@ -32,6 +33,9 @@ type ConnectionSettings = { host?: string; port?: string | number; password?: st
 const vendor = new ObsVendorClient();
 const hub = new FeedbackHub(vendor);
 hub.start();
+// Not consumed yet: the actions move from the hub to the cache in a later task.
+const fields = new FieldCache(vendor);
+fields.start();
 
 // One instance per action id; the @action decorator on each class supplies its manifest UUID.
 const actions: CommandAction[] = [

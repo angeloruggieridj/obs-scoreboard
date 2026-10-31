@@ -21,6 +21,7 @@ export interface VendorClient {
   onStatus(cb: (connected: boolean) => void): void;
   getState(): MatchState | undefined;
   getField(key: string): string | undefined;
+  getFields(): Record<string, string> | undefined;
 }
 
 // Injected so tests can drive ObsVendorClient with a fake socket (finding 2).
@@ -154,8 +155,16 @@ export class ObsVendorClient implements VendorClient {
 
   getState(): MatchState | undefined { return this.state; }
   getField(key: string): string | undefined { return this.fields?.[key]; }
+  getFields(): Record<string, string> | undefined { return this.fields; }
 
-  private notify(connected: boolean): void { for (const cb of this.statusHandlers) cb(connected); }
+  private notify(connected: boolean): void {
+    // Drop the fetched snapshot when the link goes down, so a failed re-sync can never be
+    // mistaken for fresh data.
+    if (!connected) {
+      this.fields = undefined;
+      this.state = undefined;
+    }
+    for (const cb of this.statusHandlers) cb(connected); }
   private notifySynced(): void { for (const cb of this.syncedHandlers) cb(); }
 }
 
@@ -168,16 +177,20 @@ export class FakeVendor implements VendorClient {
   private fields?: Record<string, string>;
   private readonly handlers = new Map<string, ((data: unknown) => void)[]>();
   private readonly syncedHandlers: (() => void)[] = [];
+  private readonly statusHandlers: ((connected: boolean) => void)[] = [];
 
   async connect(): Promise<void> {
     await this.syncState();
     for (const cb of this.syncedHandlers) cb();
   }
   async disconnect(): Promise<void> {}
-  onStatus(): void {}
+  onStatus(cb: (connected: boolean) => void): void { this.statusHandlers.push(cb); }
+  // Test helper: simulate the link going up or down.
+  setConnected(value: boolean): void { for (const cb of this.statusHandlers) cb(value); }
   onSynced(handler: () => void): void { this.syncedHandlers.push(handler); }
   getState(): MatchState | undefined { return this.state; }
   getField(key: string): string | undefined { return this.fields?.[key]; }
+  getFields(): Record<string, string> | undefined { return this.fields; }
 
   async syncState(): Promise<void> {
     const fields = await this.request("GetFields");
