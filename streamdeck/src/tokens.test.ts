@@ -22,8 +22,8 @@ describe("tokens", () => {
     expect(renderTemplate("G {home_score}-{AWAY_SCORE}", get)).toBe("G 2-1");
   });
 
-  it("turns \n into a line break", () => {
-    expect(renderTemplate("A\nB", get)).toBe("A\nB");
+  it("turns \\n into a line break", () => {
+    expect(renderTemplate("A\\nB", get)).toBe("A\nB");
   });
 
   it("keeps an unknown token as typed", () => {

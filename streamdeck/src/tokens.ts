@@ -44,14 +44,14 @@ export const TOKENS: readonly Token[] = FIELD_KEYS.map((key) => ({
 
 const BY_TOKEN = new Map(TOKENS.map((t) => [t.token, t.key]));
 
-// Replaces {TOKEN} (case-insensitive) with the field value; a literal "\n" becomes a line break.
+// Replaces {TOKEN} (case-insensitive) with the field value; a typed backslash + n becomes a line break.
 // Unknown tokens stay as typed; known tokens with an unknown value render empty.
 export function renderTemplate(
   template: string,
   get: (key: string) => string | undefined,
 ): string {
-  return String(template ?? "")
-    .replace(/\n/g, "\n")
+  return template
+    .replace(/\\n/g, "\n")
     .replace(/\{([A-Za-z0-9_]+)\}/g, (whole, name: string) => {
       const key = BY_TOKEN.get(name.toUpperCase());
       return key === undefined ? whole : (get(key) ?? "");
