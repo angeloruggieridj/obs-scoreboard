@@ -145,6 +145,29 @@ The native clients built on this protocol live in [`streamdeck/`](../streamdeck)
 Deck plugin) and [`companion/`](../companion) (Bitfocus Companion module). Both talk to the plugin
 through this vendor only; no extra protocol is added to the plugin.
 
+## Stream Deck
+
+The **ScoreBoard Control** plugin ([`streamdeck/`](../streamdeck), Stream Deck 7.1 or newer) uses only the
+requests and events above.
+
+1. In OBS open **Tools → WebSocket Server Settings**, tick **Enable WebSocket server** (default port `4455`)
+   and, if authentication is on, note the password.
+2. Install the `.streamDeckPlugin` from the release page and drag any **ScoreBoard Control** action onto a key.
+3. In that action's **Connection** section enter the host (default `127.0.0.1`), port and password. They are
+   shared by every key; a change reconnects at once.
+
+Four actions are listed: **Display** (shows values, does nothing on press), **Clock Key**, **Counter** and
+**Match Key**. Each key's text is a template whose `{TOKEN}` placeholders are the 28 `GetFields` keys in
+capitals with `.` written as `_` (`clock` is `{CLOCK}`, `home.score` is `{HOME_SCORE}`, `away.penalty1.time` is
+`{AWAY_PENALTY1_TIME}`). On every connect and reconnect the plugin reads `GetFields`/`GetState` once, then
+follows `StateChanged`, `PeriodEnded`, `MatchEnded` and `ScoreChanged`; it never polls. When the connection is
+lost every key goes blank until it is back.
+
+`EndMatch` has no `confirmed` flag, so the *End match* key needs a second press within 3 seconds
+(it shows `PRESS AGAIN`). `PeriodNext`/`PeriodPrev`/`NewMatch` can answer `confirmation`: the key shows an
+alert and its *Confirmed* option must be ticked. The obs-websocket password is kept in the plugin's global
+settings of Stream Deck, in plain text. More in [`streamdeck/README.md`](../streamdeck/README.md).
+
 ## Web page
 
 Besides obs-websocket, the plugin can serve a page to a browser on the same network. It is **off by default**

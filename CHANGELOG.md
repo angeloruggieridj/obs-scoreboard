@@ -7,6 +7,23 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added
+
+- **Stream Deck: configurable keys with live values.** Four actions under *ScoreBoard Control* (Display, Clock Key, Counter, Match Key) draw the live clock, score, period, fouls or penalties on the key and run the matching command.
+- **Display-only keys**: the Display action shows values and does nothing when pressed.
+- **`{TOKEN}` placeholders** in the key text (`{CLOCK}`, `{HOME_SCORE}`, `{AWAY_PENALTY1_TIME}`, ...), with an *Insert value* menu and a live preview; a `+1 HOME GOAL` key is a Counter with team home, stat score, delta +1.
+- A key that ends the match needs a second press within 3 seconds; with OBS not connected every key goes blank instead of showing a wrong value.
+- **Marketplace readiness**: store-ready manifest, icons and localization, `streamdeck validate` in CI, and the `.streamDeckPlugin` attached to each release with its SHA-256. The plugin version comes from the release tag. See [streamdeck/README.md](streamdeck/README.md).
+
+### Fixed
+
+- The Stream Deck score key always showed the home score, whichever team it was set to.
+- The Stream Deck shots and fouls keys showed nothing.
+
+### Changed
+
+- The 19 single-purpose Stream Deck actions are hidden from the action list but keep working, so existing profiles are not broken.
+
 ## [1.1.0] - 2026-10-21
 
 The dock and every window have a new look, the settings are in one window, and the scoreboard can be watched or commanded from a phone.
