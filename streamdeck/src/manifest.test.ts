@@ -102,4 +102,15 @@ describe("manifest.json", () => {
       expect(keytext.render(t, values)).toBe(renderTemplate(t, (k) => values[k]));
     }
   });
+  it("exposes host, port and password as global settings in each key inspector", () => {
+    // Only actions without their own inspector get ui/connection.html, so the four key inspectors carry the fields.
+    for (const id of KEY_ACTIONS) {
+      const html = readFileSync(new URL(`ui/${id}.html`, sdPlugin), "utf8");
+      for (const key of ["host", "port", "password"]) {
+        const tag = new RegExp(String.raw`<sdpi-(?:textfield|password)\b[^>]*\bsetting="${key}"[^>]*>`).exec(html);
+        expect(tag, `${id}: no ${key} field`).not.toBeNull();
+        expect(/\sglobal(\s|>|=)/.test(tag![0]), `${id}: ${key} is not global`).toBe(true);
+      }
+    }
+  });
 });

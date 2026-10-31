@@ -58,11 +58,14 @@ if (typeof module !== "undefined" && module.exports) {
 
 if (typeof document !== "undefined") {
   const field = () => document.querySelector("sdpi-textfield[setting=text]");
+  // The caret is read from the input inside sdpi-textfield. If its shadow root is closed (or the input
+  // is not found) the caret is unknown and a token is appended at the end of the text.
   const inner = () => {
     const f = field();
     return f && f.shadowRoot ? f.shadowRoot.querySelector("input,textarea") : null;
   };
   let cursor = null;
+  let settings = {}; // last settings received from Stream Deck
 
   const updatePreview = () => {
     const f = field();
@@ -77,23 +80,33 @@ if (typeof document !== "undefined") {
     if (i && typeof i.selectionStart === "number") cursor = i.selectionStart;
   };
 
-  const insert = (token) => {
+  // Persist through the documented client (sdpi-components "Stream Deck client": getSettings/setSettings)
+  // rather than relying on synthetic events on the component; the field is also updated for display.
+  const insert = async (token) => {
     const f = field();
     if (!f) return;
     const text = f.value || "";
     const at = cursor === null || cursor > text.length ? text.length : cursor;
     const piece = "{" + token + "}";
-    f.value = text.slice(0, at) + piece + text.slice(at);
+    const next = text.slice(0, at) + piece + text.slice(at);
     cursor = at + piece.length;
-    f.dispatchEvent(new Event("input", { bubbles: true }));
-    f.dispatchEvent(new Event("change", { bubbles: true }));
+    f.value = next;
+    const client = window.SDPIComponents && window.SDPIComponents.streamDeckClient;
+    if (client) {
+      const current = (await client.getSettings()).settings || {};
+      settings = Object.assign({}, current, { text: next });
+      client.setSettings(settings); // setSettings replaces the whole object, hence the merge
+    }
     updatePreview();
   };
 
   const opValue = () => {
+    if (typeof settings.op === "string" && settings.op) return settings.op;
     const s = document.querySelector("sdpi-select[setting=op]");
     return s ? s.value || s.getAttribute("default") || "" : "";
   };
+
+  const refresh = () => { updatePreview(); applyOp(document, opValue()); };
 
   window.addEventListener("DOMContentLoaded", () => {
     const menu = document.getElementById("insert");
@@ -113,13 +126,19 @@ if (typeof document !== "undefined") {
     }
     const f = field();
     if (f) {
-      for (const ev of ["input", "change", "keyup", "click", "blur"]) {
-        f.addEventListener(ev, () => { remember(); updatePreview(); });
-      }
+      for (const ev of ["input", "keyup", "click", "blur"]) f.addEventListener(ev, remember);
     }
-    // Settings arrive after load and sdpi gives no hook for them: a cheap poll keeps the view in step.
-    const refresh = () => { updatePreview(); applyOp(document, opValue()); };
+    // User edits (events cross the shadow boundary, so capture them on the document).
+    document.addEventListener("change", () => setTimeout(() => { settings = {}; refresh(); }, 0), true);
+    document.addEventListener("input", () => setTimeout(updatePreview, 0), true);
+    // Settings arriving from Stream Deck (documented event of the Stream Deck client).
+    const client = window.SDPIComponents && window.SDPIComponents.streamDeckClient;
+    if (client) {
+      client.didReceiveSettings.subscribe((ev) => {
+        settings = (ev && ev.payload && ev.payload.settings) || {};
+        setTimeout(refresh, 0);
+      });
+    }
     refresh();
-    setInterval(refresh, 400);
   });
 }

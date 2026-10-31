@@ -37,5 +37,12 @@
     <sdpi-item label="Running color"><sdpi-color setting="runColor"></sdpi-color></sdpi-item>
     <sdpi-item label="Stopped color"><sdpi-color setting="stopColor"></sdpi-color></sdpi-item>
     <sdpi-item label="Text color"><sdpi-color setting="textColor"></sdpi-color></sdpi-item>
+    <!-- Same global settings as ui/connection.html (the plugin reads host/port/password from them). -->
+    <details>
+      <summary>Connection</summary>
+      <sdpi-item label="Host"><sdpi-textfield setting="host" global default="127.0.0.1"></sdpi-textfield></sdpi-item>
+      <sdpi-item label="Port"><sdpi-textfield setting="port" global default="4455"></sdpi-textfield></sdpi-item>
+      <sdpi-item label="Password"><sdpi-password setting="password" global default=""></sdpi-password></sdpi-item>
+    </details>
   </body>
 </html>

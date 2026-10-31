@@ -24,7 +24,22 @@
       </sdpi-select>
     </sdpi-item>
     <sdpi-item label="Sport" data-ops="new-match">
-      <sdpi-textfield setting="sport" default="ice_hockey"></sdpi-textfield>
+      <sdpi-select setting="sport" default="ice_hockey">
+        <option value="ice_hockey">Ice hockey</option>
+        <option value="basketball">Basketball</option>
+        <option value="soccer">Soccer</option>
+        <option value="futsal">Futsal</option>
+        <option value="american_football">American football</option>
+        <option value="lacrosse">Lacrosse</option>
+        <option value="rugby_union">Rugby union</option>
+        <option value="rugby_sevens">Rugby sevens</option>
+        <option value="field_hockey">Field hockey</option>
+        <option value="water_polo">Water polo</option>
+        <option value="handball">Handball</option>
+        <option value="rink_hockey">Rink hockey</option>
+        <option value="floorball">Floorball</option>
+        <option value="generic">Generic</option>
+      </sdpi-select>
     </sdpi-item>
     <sdpi-item label="Confirmed" data-ops="period-next period-prev new-match">
       <sdpi-checkbox setting="confirmed" default="false"></sdpi-checkbox>
@@ -76,5 +91,12 @@
     <sdpi-item label="Running color"><sdpi-color setting="runColor"></sdpi-color></sdpi-item>
     <sdpi-item label="Stopped color"><sdpi-color setting="stopColor"></sdpi-color></sdpi-item>
     <sdpi-item label="Text color"><sdpi-color setting="textColor"></sdpi-color></sdpi-item>
+    <!-- Same global settings as ui/connection.html (the plugin reads host/port/password from them). -->
+    <details>
+      <summary>Connection</summary>
+      <sdpi-item label="Host"><sdpi-textfield setting="host" global default="127.0.0.1"></sdpi-textfield></sdpi-item>
+      <sdpi-item label="Port"><sdpi-textfield setting="port" global default="4455"></sdpi-textfield></sdpi-item>
+      <sdpi-item label="Password"><sdpi-password setting="password" global default=""></sdpi-password></sdpi-item>
+    </details>
   </body>
 </html>
