@@ -23,7 +23,6 @@ import {
 	StoppageAddAction,
 	StoppageSetAction,
 } from "./actions";
-import { FeedbackHub } from "./feedback";
 import { FieldCache } from "./fields";
 import { ObsVendorClient, type VendorConfig } from "./vendor";
 
@@ -31,46 +30,35 @@ import { ObsVendorClient, type VendorConfig } from "./vendor";
 type ConnectionSettings = { host?: string; port?: string | number; password?: string };
 
 const vendor = new ObsVendorClient();
-const hub = new FeedbackHub(vendor);
-hub.start();
-// Not consumed yet: the actions move from the hub to the cache in a later task.
 const fields = new FieldCache(vendor);
 fields.start();
 
 // One instance per action id; the @action decorator on each class supplies its manifest UUID.
 const actions: CommandAction[] = [
-	new ClockToggleAction(vendor, hub),
-	new ClockStartAction(vendor, hub),
-	new ClockStopAction(vendor, hub),
-	new ClockResetAction(vendor, hub),
-	new ClockAdjustAction(vendor, hub),
-	new ClockSetAction(vendor, hub),
-	new PeriodNextAction(vendor, hub),
-	new PeriodPrevAction(vendor, hub),
-	new ScoreAction(vendor, hub),
-	new StatAction(vendor, hub),
-	new SetTeamNameAction(vendor, hub),
-	new PenaltyAddAction(vendor, hub),
-	new PenaltyEditAction(vendor, hub),
-	new PenaltyCancelAction(vendor, hub),
-	new PenaltyCancelActiveAction(vendor, hub),
-	new StoppageSetAction(vendor, hub),
-	new StoppageAddAction(vendor, hub),
-	new EndMatchAction(vendor, hub),
-	new NewMatchAction(vendor, hub),
+	new ClockToggleAction(vendor, fields),
+	new ClockStartAction(vendor, fields),
+	new ClockStopAction(vendor, fields),
+	new ClockResetAction(vendor, fields),
+	new ClockAdjustAction(vendor, fields),
+	new ClockSetAction(vendor, fields),
+	new PeriodNextAction(vendor, fields),
+	new PeriodPrevAction(vendor, fields),
+	new ScoreAction(vendor, fields),
+	new StatAction(vendor, fields),
+	new SetTeamNameAction(vendor, fields),
+	new PenaltyAddAction(vendor, fields),
+	new PenaltyEditAction(vendor, fields),
+	new PenaltyCancelAction(vendor, fields),
+	new PenaltyCancelActiveAction(vendor, fields),
+	new StoppageSetAction(vendor, fields),
+	new StoppageAddAction(vendor, fields),
+	new EndMatchAction(vendor, fields),
+	new NewMatchAction(vendor, fields),
 ];
 
 for (const action of actions) streamDeck.actions.registerAction(action);
 
-// Every vendor event repaints the visible keys that show state.
-const refreshTitles = (): void => {
-	for (const action of actions) void action.refreshTitles();
-};
-vendor.on("StateChanged", refreshTitles);
-vendor.on("ScoreChanged", refreshTitles);
-// On connect/reconnect the client re-reads GetFields/GetState; repaint so a stopped clock (which
-// emits no StateChanged) still fills the keys (finding 3).
-vendor.onSynced(refreshTitles);
+// The actions repaint themselves on fields.onChange (registered in CommandAction).
 
 // The property inspector writes host/port/password to the global settings (Task 7.2.6); reconnect
 // whenever they change, so the user does not have to restart Stream Deck.
