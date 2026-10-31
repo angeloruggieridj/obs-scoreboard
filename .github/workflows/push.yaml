@@ -25,11 +25,42 @@ jobs:
     permissions:
       contents: read
 
+  # The Stream Deck plugin is packaged from CI only. Its manifest version is
+  # stamped from the release tag (scripts/set-version.mjs), like the OBS
+  # plugin's version, and the package is validated before it is attached.
+  streamdeck-package:
+    name: Stream Deck Package 🎛️
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: streamdeck
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: streamdeck/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: node scripts/set-version.mjs "${GITHUB_REF_NAME}"
+      - run: npx streamdeck validate com.angeloruggieri.obs-scoreboard.sdPlugin --no-update-check
+      - run: npm run pack
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: streamdeck-release-package
+          path: streamdeck/*.streamDeckPlugin
+          if-no-files-found: error
+
   create-release:
     name: Create Release 🛫
     if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
-    needs: build-project
+    needs: [build-project, streamdeck-package]
     defaults:
       run:
         shell: bash
@@ -122,6 +153,13 @@ jobs:
             'sources;tar.xz'
           )
 
+          # The Stream Deck plugin comes from its own job, one folder per
+          # artifact. It is named like the other packages so the attestation
+          # glob below (obs-scoreboard-<version>-*) covers it too.
+          for candidate in streamdeck-release-package/*.streamDeckPlugin; do
+            mv "${candidate}" "${root_dir}/obs-scoreboard-${{ steps.buildspec.outputs.version }}-streamdeck.streamDeckPlugin"
+          done
+
           for variant_data in "${variants[@]}"; do
             IFS=';' read -r variant suffix <<< "${variant_data}"
 
@@ -140,7 +178,7 @@ jobs:
           shopt -s extglob
 
           echo "### Checksums" > ${{ github.workspace }}/CHECKSUMS.txt
-          for file in ${{ github.workspace }}/@(*.exe|*.deb|*.ddeb|*.pkg|*.tar.xz|*.zip); do
+          for file in ${{ github.workspace }}/@(*.exe|*.deb|*.ddeb|*.pkg|*.tar.xz|*.zip|*.streamDeckPlugin); do
             echo "    ${file##*/}: $(sha256sum "${file}" | cut -d " " -f 1)" >> ${{ github.workspace }}/CHECKSUMS.txt
           done
 
@@ -173,6 +211,7 @@ jobs:
             ${{ github.workspace }}/*.deb
             ${{ github.workspace }}/*.ddeb
             ${{ github.workspace }}/*.tar.xz
+            ${{ github.workspace }}/*.streamDeckPlugin
 
       # An independent second opinion, linked from the release page. Needs a
       # free VirusTotal API key in the VT_API_KEY secret; without one both
