@@ -1,0 +1,14 @@
+# Excluded from the packaged .streamDeckPlugin (gitignore syntax, relative to this folder).
+# `streamdeck pack` reads this file from the .sdPlugin folder, so the development files that live next
+# to it (src/, scripts/, tests, node_modules, config) are never inside the pack in the first place;
+# they are listed anyway so the intent survives a layout change. bin/, ui/, imgs/, manifest.json and the
+# language files (en.json, it.json) are packaged.
+/src/
+/scripts/
+/node_modules/
+*.test.ts
+*.config.*
+/tsconfig.json
+/package*.json
+logs/
+*.map

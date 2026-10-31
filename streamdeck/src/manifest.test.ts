@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { command } from "./settings";
@@ -10,8 +10,21 @@ import { renderTemplate, TOKENS } from "./tokens";
 const sdPlugin = new URL("../com.angeloruggieri.obs-scoreboard.sdPlugin/", import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL("manifest.json", sdPlugin), "utf8")) as {
   UUID: string;
+  Name: string;
+  Author: string;
+  Category: string;
+  URL?: string;
+  Description?: string;
   PropertyInspectorPath?: string;
-  Actions: { UUID: string; PropertyInspectorPath?: string }[];
+  Actions: {
+    UUID: string;
+    Name: string;
+    Icon: string;
+    Tooltip?: string;
+    VisibleInActionsList?: boolean;
+    States?: { Image?: string }[];
+    PropertyInspectorPath?: string;
+  }[];
 };
 
 const PREFIX = "com.angeloruggieri.obs-scoreboard.";
@@ -112,5 +125,122 @@ describe("manifest.json", () => {
         expect(/\sglobal(\s|>|=)/.test(tag![0]), `${id}: ${key} is not global`).toBe(true);
       }
     }
+  });
+
+  describe("store readiness", () => {
+    const visible = manifest.Actions.filter((a) => a.VisibleInActionsList !== false);
+    const LEGACY = [
+      "clock-toggle", "clock-start", "clock-stop", "clock-reset", "clock-adjust", "clock-set", "period-next",
+      "period-prev", "score", "stat", "set-team-name", "penalty-add", "penalty-edit", "penalty-cancel",
+      "penalty-cancel-active", "stoppage-set", "stoppage-add", "new-match", "end-match",
+    ];
+    const hasImage = (rel: string): boolean =>
+      [".svg", ".png"].some((ext) => existsSync(fileURLToPath(new URL(rel + ext, sdPlugin))));
+
+    it("uses the decided name, author, category and repository url", () => {
+      expect(manifest.Name).toBe("ScoreBoard Control");
+      expect(manifest.Author).toBe("Angelo Ruggieri");
+      expect(manifest.Category).toBe("ScoreBoard Control");
+      expect(manifest.URL).toBe("https://github.com/angeloruggieridj/obs-scoreboard");
+      expect(manifest.Description).toBeTruthy();
+      expect(manifest.UUID).toBe("com.angeloruggieri.obs-scoreboard");
+    });
+
+    it("lists exactly the four configurable actions", () => {
+      expect(visible.map((a) => suffix(a.UUID)).sort()).toEqual([...KEY_ACTIONS].sort());
+    });
+
+    it("gives every visible action a tooltip, list icon, key image and inspector", () => {
+      for (const a of visible) {
+        expect(a.Tooltip, a.UUID).toBeTruthy();
+        expect(hasImage(a.Icon), `list icon ${a.Icon}`).toBe(true);
+        expect(a.Icon.includes("/" + suffix(a.UUID) + "/"), `own icon for ${a.UUID}`).toBe(true);
+        expect(a.States?.[0]?.Image, a.UUID).toBeTruthy();
+        expect(hasImage(a.States![0]!.Image!), `key image ${a.States![0]!.Image}`).toBe(true);
+        expect(a.PropertyInspectorPath, a.UUID).toBeTruthy();
+      }
+    });
+
+    it("uses white-stroke transparent SVG list icons and 72 px SVG key images for the visible actions", () => {
+      for (const a of visible) {
+        const list = readFileSync(new URL(a.Icon + ".svg", sdPlugin), "utf8");
+        expect(list).toMatch(/width="20" height="20"/);
+        expect(list).toContain('stroke="#FFFFFF"');
+        expect(list).not.toMatch(/<rect[^>]*fill="(?!none)/);
+        const key = readFileSync(new URL(a.States![0]!.Image! + ".svg", sdPlugin), "utf8");
+        expect(key).toMatch(/width="72" height="72"/);
+      }
+    });
+
+    it("keeps the 19 legacy actions, hidden from the actions list", () => {
+      for (const id of LEGACY) {
+        const a = manifest.Actions.find((x) => suffix(x.UUID) === id);
+        expect(a, `missing legacy action ${id}`).toBeDefined();
+        expect(a!.VisibleInActionsList, id).toBe(false);
+      }
+      expect(manifest.Actions.length).toBe(LEGACY.length + KEY_ACTIONS.length);
+    });
+
+    it("never reads manifest.json at runtime from the plugin sources", () => {
+      const dir = fileURLToPath(new URL(".", import.meta.url));
+      for (const f of readdirSync(dir).filter((n) => n.endsWith(".ts") && !n.endsWith(".test.ts"))) {
+        expect(readFileSync(dir + f, "utf8"), f).not.toMatch(/manifest.json/);
+      }
+    });
+
+    const pngSize = (rel: string): [number, number] => {
+      const b = readFileSync(new URL(rel, sdPlugin));
+      expect(b.subarray(1, 4).toString()).toBe("PNG");
+      return [b.readUInt32BE(16), b.readUInt32BE(20)];
+    };
+    it("ships the plugin icon at 256 and 512 px and the category icon at 28 and 56 px", () => {
+      expect(pngSize("imgs/plugin/marketplace.png")).toEqual([256, 256]);
+      expect(pngSize("imgs/plugin/marketplace@2x.png")).toEqual([512, 512]);
+      expect(pngSize("imgs/plugin/category-icon.png")).toEqual([28, 28]);
+      expect(pngSize("imgs/plugin/category-icon@2x.png")).toEqual([56, 56]);
+    });
+
+    describe("localization", () => {
+      const load = (lang: string) =>
+        JSON.parse(readFileSync(new URL(`${lang}.json`, sdPlugin), "utf8")) as Record<string, any>;
+      for (const lang of ["en", "it"]) {
+        it(`${lang}.json translates every string of the visible actions`, () => {
+          const loc = load(lang);
+          expect(loc.Name).toBeTruthy();
+          expect(loc.Description).toBeTruthy();
+          for (const a of visible) {
+            expect(loc[a.UUID]?.Name, `${lang} name ${a.UUID}`).toBeTruthy();
+            expect(loc[a.UUID]?.Tooltip, `${lang} tooltip ${a.UUID}`).toBeTruthy();
+          }
+        });
+      }
+      it("covers every label and option of the four key inspectors", () => {
+        const en = load("en").Localization as Record<string, string>;
+        for (const id of KEY_ACTIONS) {
+          const html = readFileSync(new URL(`ui/${id}.html`, sdPlugin), "utf8");
+          const texts = [
+            ...[...html.matchAll(/label="([^"]+)"/g)].map((m) => m[1]!),
+            ...[...html.matchAll(/<(?:option|summary)[^>]*>([^<]+)</g)].map((m) => m[1]!.trim()),
+          ];
+          for (const t of texts.filter((x) => /[A-Za-z]{2}/.test(x))) expect(en[t], `${id}: no localization for "${t}"`).toBeDefined();
+        }
+      });
+
+      it("packages bin, ui, imgs, manifest and language files but not sources", () => {
+        const ignore = readFileSync(new URL(".sdignore", sdPlugin), "utf8");
+        for (const p of ["/src/", "/scripts/", "/node_modules/", "*.test.ts"]) expect(ignore).toContain(p);
+        for (const p of ["bin", "ui", "imgs", "manifest.json", "en.json", "it.json"]) {
+          expect(ignore.split(/\r?\n/).some((l) => l.trim() === p || l.trim() === "/" + p)).toBe(false);
+        }
+      });
+
+      it("has the same inspector keys in it.json as in en.json, all translated", () => {
+        const en = load("en").Localization as Record<string, string>;
+        const it_ = load("it").Localization as Record<string, string>;
+        expect(Object.keys(en).length).toBeGreaterThan(20);
+        expect(Object.keys(it_).sort()).toEqual(Object.keys(en).sort());
+        for (const v of Object.values(it_)) expect(v).toBeTruthy();
+      });
+    });
   });
 });

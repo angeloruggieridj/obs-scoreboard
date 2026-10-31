@@ -1,8 +1,69 @@
 {
-  "Name": "ScoreBoard for OBS",
+  "Name": "ScoreBoard Control",
   "Version": "0.1.0.0",
   "Author": "Angelo Ruggieri",
+  "URL": "https://github.com/angeloruggieridj/obs-scoreboard",
   "Actions": [
+    {
+      "UUID": "com.angeloruggieri.obs-scoreboard.display",
+      "Name": "Display",
+      "Icon": "imgs/actions/display/icon",
+      "States": [
+        {
+          "Image": "imgs/actions/display/key"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "Tooltip": "Show any scoreboard values on a key",
+      "PropertyInspectorPath": "ui/display.html"
+    },
+    {
+      "UUID": "com.angeloruggieri.obs-scoreboard.clock",
+      "Name": "Clock Key",
+      "Icon": "imgs/actions/clock/icon",
+      "States": [
+        {
+          "Image": "imgs/actions/clock/key"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "Tooltip": "Show the match clock on a key and control it",
+      "PropertyInspectorPath": "ui/clock.html"
+    },
+    {
+      "UUID": "com.angeloruggieri.obs-scoreboard.counter",
+      "Name": "Counter",
+      "Icon": "imgs/actions/counter/icon",
+      "States": [
+        {
+          "Image": "imgs/actions/counter/key"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "Tooltip": "Show a live counter on a key and change it",
+      "PropertyInspectorPath": "ui/counter.html"
+    },
+    {
+      "UUID": "com.angeloruggieri.obs-scoreboard.match",
+      "Name": "Match Key",
+      "Icon": "imgs/actions/match/icon",
+      "States": [
+        {
+          "Image": "imgs/actions/match/key"
+        }
+      ],
+      "Controllers": [
+        "Keypad"
+      ],
+      "Tooltip": "Run a match operation from a key",
+      "PropertyInspectorPath": "ui/match.html"
+    },
     {
       "UUID": "com.angeloruggieri.obs-scoreboard.clock-toggle",
       "Name": "Toggle Clock",
@@ -15,7 +76,8 @@
       "Controllers": [
         "Keypad"
       ],
-      "Tooltip": "Start or stop the scoreboard clock"
+      "Tooltip": "Start or stop the scoreboard clock",
+      "VisibleInActionsList": false
     },
     {
       "UUID": "com.angeloruggieri.obs-scoreboard.clock-start",
@@ -29,7 +91,8 @@
       "Controllers": [
         "Keypad"
       ],
-      "Tooltip": "Start the scoreboard clock"
+      "Tooltip": "Start the scoreboard clock",
+      "VisibleInActionsList": false
     },
     {
       "UUID": "com.angeloruggieri.obs-scoreboard.clock-stop",
@@ -43,7 +106,8 @@
       "Controllers": [
         "Keypad"
       ],
-      "Tooltip": "Stop the scoreboard clock"
+      "Tooltip": "Stop the scoreboard clock",
+      "VisibleInActionsList": false
     },
     {
       "UUID": "com.angeloruggieri.obs-scoreboard.clock-reset",
@@ -57,7 +121,8 @@
       "Controllers": [
         "Keypad"
       ],
-      "Tooltip": "Reset the clock to the period start"
+      "Tooltip": "Reset the clock to the period start",
+      "VisibleInActionsList": false
     },
     {
       "UUID": "com.angeloruggieri.obs-scoreboard.clock-adjust",
@@ -72,7 +137,8 @@
         "Keypad"
       ],
       "Tooltip": "Adjust the clock by the configured minutes and seconds",
-      "PropertyInspectorPath": "ui/clock-adjust.html"
+      "PropertyInspectorPath": "ui/clock-adjust.html",
+      "VisibleInActionsList": false
     },
     {
       "UUID": "com.angeloruggieri.obs-scoreboard.clock-set",
@@ -87,7 +153,8 @@
         "Keypad"
       ],
       "Tooltip": "Set the clock to the configured minutes and seconds",
-      "PropertyInspectorPath": "ui/clock-set.html"
+      "PropertyInspectorPath": "ui/clock-set.html",
+      "VisibleInActionsList": false
     },
     {
       "UUID": "com.angeloruggieri.obs-scoreboard.period-next",
@@ -102,7 +169,8 @@
         "Keypad"
       ],
       "Tooltip": "Advance to the next period. If the key alerts, tick Confirmed in its settings and press again",
-      "PropertyInspectorPath": "ui/period.html"
+      "PropertyInspectorPath": "ui/period.html",
+      "VisibleInActionsList": false
     },
     {
       "UUID": "com.angeloruggieri.obs-scoreboard.period-prev",
@@ -117,7 +185,8 @@
         "Keypad"
       ],
       "Tooltip": "Go back to the previous period. If the key alerts, tick Confirmed in its settings and press again",
-      "PropertyInspectorPath": "ui/period.html"
+      "PropertyInspectorPath": "ui/period.html",
+      "VisibleInActionsList": false
     },
     {
       "UUID": "com.angeloruggieri.obs-scoreboard.score",
@@ -132,7 +201,8 @@
         "Keypad"
       ],
       "Tooltip": "Change a team score by the configured delta",
-      "PropertyInspectorPath": "ui/score.html"
+      "PropertyInspectorPath": "ui/score.html",
+      "VisibleInActionsList": false
     },
     {
       "UUID": "com.angeloruggieri.obs-scoreboard.stat",
@@ -147,7 +217,8 @@
         "Keypad"
       ],
       "Tooltip": "Change shots or fouls by the configured delta",
-      "PropertyInspectorPath": "ui/stat.html"
+      "PropertyInspectorPath": "ui/stat.html",
+      "VisibleInActionsList": false
     },
     {
       "UUID": "com.angeloruggieri.obs-scoreboard.set-team-name",
@@ -162,7 +233,8 @@
         "Keypad"
       ],
       "Tooltip": "Set the home or away team name",
-      "PropertyInspectorPath": "ui/set-team-name.html"
+      "PropertyInspectorPath": "ui/set-team-name.html",
+      "VisibleInActionsList": false
     },
     {
       "UUID": "com.angeloruggieri.obs-scoreboard.penalty-add",
@@ -177,7 +249,8 @@
         "Keypad"
       ],
       "Tooltip": "Add a penalty to the home or away team",
-      "PropertyInspectorPath": "ui/penalty-add.html"
+      "PropertyInspectorPath": "ui/penalty-add.html",
+      "VisibleInActionsList": false
     },
     {
       "UUID": "com.angeloruggieri.obs-scoreboard.penalty-edit",
@@ -192,7 +265,8 @@
         "Keypad"
       ],
       "Tooltip": "Change the remaining time of a penalty",
-      "PropertyInspectorPath": "ui/penalty-edit.html"
+      "PropertyInspectorPath": "ui/penalty-edit.html",
+      "VisibleInActionsList": false
     },
     {
       "UUID": "com.angeloruggieri.obs-scoreboard.penalty-cancel",
@@ -207,7 +281,8 @@
         "Keypad"
       ],
       "Tooltip": "Cancel a penalty by id",
-      "PropertyInspectorPath": "ui/penalty-cancel.html"
+      "PropertyInspectorPath": "ui/penalty-cancel.html",
+      "VisibleInActionsList": false
     },
     {
       "UUID": "com.angeloruggieri.obs-scoreboard.penalty-cancel-active",
@@ -222,7 +297,8 @@
         "Keypad"
       ],
       "Tooltip": "Cancel a running penalty for a team",
-      "PropertyInspectorPath": "ui/penalty-cancel-active.html"
+      "PropertyInspectorPath": "ui/penalty-cancel-active.html",
+      "VisibleInActionsList": false
     },
     {
       "UUID": "com.angeloruggieri.obs-scoreboard.stoppage-set",
@@ -237,7 +313,8 @@
         "Keypad"
       ],
       "Tooltip": "Set the announced stoppage time",
-      "PropertyInspectorPath": "ui/stoppage.html"
+      "PropertyInspectorPath": "ui/stoppage.html",
+      "VisibleInActionsList": false
     },
     {
       "UUID": "com.angeloruggieri.obs-scoreboard.stoppage-add",
@@ -252,7 +329,8 @@
         "Keypad"
       ],
       "Tooltip": "Add or remove announced stoppage minutes",
-      "PropertyInspectorPath": "ui/stoppage.html"
+      "PropertyInspectorPath": "ui/stoppage.html",
+      "VisibleInActionsList": false
     },
     {
       "UUID": "com.angeloruggieri.obs-scoreboard.end-match",
@@ -266,7 +344,8 @@
       "Controllers": [
         "Keypad"
       ],
-      "Tooltip": "End the current match"
+      "Tooltip": "End the current match",
+      "VisibleInActionsList": false
     },
     {
       "UUID": "com.angeloruggieri.obs-scoreboard.new-match",
@@ -281,73 +360,14 @@
         "Keypad"
       ],
       "Tooltip": "Start a new match for a sport. If the key alerts, tick Confirmed in its settings and press again",
-      "PropertyInspectorPath": "ui/new-match.html"
-    },
-    {
-      "UUID": "com.angeloruggieri.obs-scoreboard.display",
-      "Name": "Display",
-      "Icon": "imgs/actions/stat/icon",
-      "States": [
-        {
-          "Image": "imgs/actions/stat/key"
-        }
-      ],
-      "Controllers": [
-        "Keypad"
-      ],
-      "Tooltip": "Show any scoreboard values on a key",
-      "PropertyInspectorPath": "ui/display.html"
-    },
-    {
-      "UUID": "com.angeloruggieri.obs-scoreboard.clock",
-      "Name": "Clock Key",
-      "Icon": "imgs/actions/clock-toggle/icon",
-      "States": [
-        {
-          "Image": "imgs/actions/clock-toggle/key"
-        }
-      ],
-      "Controllers": [
-        "Keypad"
-      ],
-      "Tooltip": "Clock key with a live value and an operation",
-      "PropertyInspectorPath": "ui/clock.html"
-    },
-    {
-      "UUID": "com.angeloruggieri.obs-scoreboard.counter",
-      "Name": "Counter",
-      "Icon": "imgs/actions/stat/icon",
-      "States": [
-        {
-          "Image": "imgs/actions/stat/key"
-        }
-      ],
-      "Controllers": [
-        "Keypad"
-      ],
-      "Tooltip": "Counter key with a live value",
-      "PropertyInspectorPath": "ui/counter.html"
-    },
-    {
-      "UUID": "com.angeloruggieri.obs-scoreboard.match",
-      "Name": "Match Key",
-      "Icon": "imgs/actions/period-next/icon",
-      "States": [
-        {
-          "Image": "imgs/actions/period-next/key"
-        }
-      ],
-      "Controllers": [
-        "Keypad"
-      ],
-      "Tooltip": "Match operation key with a live value",
-      "PropertyInspectorPath": "ui/match.html"
+      "PropertyInspectorPath": "ui/new-match.html",
+      "VisibleInActionsList": false
     }
   ],
-  "Category": "ScoreBoard for OBS",
+  "Category": "ScoreBoard Control",
   "CategoryIcon": "imgs/plugin/category-icon",
   "CodePath": "bin/plugin.js",
-  "Description": "Command and monitor the ScoreBoard for OBS scoreboard from your Stream Deck.",
+  "Description": "Control and monitor the ScoreBoard for OBS scoreboard from your Stream Deck: configurable keys with live values for the clock, scores, counters and match operations.",
   "Icon": "imgs/plugin/marketplace",
   "PropertyInspectorPath": "ui/connection.html",
   "SDKVersion": 3,
