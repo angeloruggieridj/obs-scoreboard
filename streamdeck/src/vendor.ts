@@ -13,8 +13,8 @@ export const url = (c: VendorConfig): string => `ws://${c.host}:${c.port}`;
 export interface VendorClient {
   request(type: string, data?: JsonObject): Promise<Envelope>;
   on(eventType: string, handler: (data: unknown) => void): void;
-  // Fired after every GetFields/GetState sync (initial connect and each reconnect). The feedback
-  // hub uses it to seed the keys from the fetched state instead of waiting for the first event.
+  // Fired after every GetFields/GetState sync (initial connect and each reconnect). The field
+  // cache uses it to seed the keys from the fetched state instead of waiting for the first event.
   onSynced(handler: () => void): void;
   connect(config: VendorConfig): Promise<void>;
   disconnect(): Promise<void>;

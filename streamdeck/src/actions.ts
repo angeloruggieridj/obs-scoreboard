@@ -2,7 +2,6 @@
 import {
 	action,
 	SingletonAction,
-	type Action,
 	type DidReceiveSettingsEvent,
 	type KeyDownEvent,
 	type WillAppearEvent,
@@ -10,7 +9,7 @@ import {
 } from "@elgato/streamdeck";
 
 import type { FieldCache } from "./fields";
-import { legacyTitle } from "./legacy";
+import { KeyPainter } from "./keyPainter";
 import { command, type ActionSettings } from "./settings";
 import type { VendorClient } from "./vendor";
 
@@ -22,16 +21,16 @@ type Settings = { [K in keyof ActionSettings]: ActionSettings[K] };
 // plugin.ts and passed to every constructor; a key that shows a value (`showsValue`) paints
 // {@link legacyTitle} for each visible instance with its own settings.
 export class CommandAction extends SingletonAction<Settings> {
-	private readonly titles = new Map<string, string>();
+	private readonly painter: KeyPainter;
 
 	constructor(
 		protected readonly vendor: VendorClient,
 		protected readonly cache: FieldCache,
 		private readonly id: string,
-		private readonly showsValue: boolean,
+		showsValue: boolean,
 	) {
 		super();
-		if (showsValue) cache.onChange(() => void this.refreshTitles());
+		this.painter = new KeyPainter(cache, id, showsValue);
 	}
 
 	override async onKeyDown(ev: KeyDownEvent<Settings>): Promise<void> {
@@ -42,32 +41,15 @@ export class CommandAction extends SingletonAction<Settings> {
 	}
 
 	override async onWillAppear(ev: WillAppearEvent<Settings>): Promise<void> {
-		await this.paint(ev.action, ev.payload.settings);
+		if (ev.action.isKey()) await this.painter.paint(ev.action, ev.payload.settings);
 	}
 
 	override async onDidReceiveSettings(ev: DidReceiveSettingsEvent<Settings>): Promise<void> {
-		await this.paint(ev.action, ev.payload.settings);
+		if (ev.action.isKey()) await this.painter.paint(ev.action, ev.payload.settings);
 	}
 
 	override onWillDisappear(ev: WillDisappearEvent<Settings>): void {
-		this.titles.delete(ev.action.id);
-	}
-
-	// Repaints every visible key of this action; each reads its own settings.
-	async refreshTitles(): Promise<void> {
-		if (!this.showsValue) return;
-		for (const visible of this.actions) {
-			if (!visible.isKey()) continue;
-			await this.paint(visible, await visible.getSettings());
-		}
-	}
-
-	private async paint(target: Action<Settings>, settings: Settings): Promise<void> {
-		if (!this.showsValue || !target.isKey()) return;
-		const title = legacyTitle(this.id, settings, this.cache);
-		if (this.titles.get(target.id) === title) return;
-		this.titles.set(target.id, title);
-		await target.setTitle(title);
+		this.painter.forget(ev.action.id);
 	}
 }
 
