@@ -24,6 +24,8 @@ import {
 	StoppageSetAction,
 } from "./actions";
 import { FieldCache } from "./fields";
+import { ClockKeyAction, CounterAction, DisplayAction, MatchAction } from "./keyActions";
+import { RepaintLimiter } from "./limiter";
 import { ObsVendorClient, type VendorConfig } from "./vendor";
 
 // Host/port/password are written to the global settings by the property inspector (Task 7.2.6).
@@ -57,6 +59,17 @@ const actions: CommandAction[] = [
 ];
 
 for (const action of actions) streamDeck.actions.registerAction(action);
+
+// The four live keys share one limiter (Elgato allows 10 repaints/s per key) and repaint
+// themselves on fields.onChange (registered in each KeyController).
+const limiter = new RepaintLimiter();
+const logKey = (message: string): void => {
+	streamDeck.logger.warn(message);
+};
+streamDeck.actions.registerAction(new DisplayAction(vendor, fields, limiter, logKey));
+streamDeck.actions.registerAction(new ClockKeyAction(vendor, fields, limiter, logKey));
+streamDeck.actions.registerAction(new CounterAction(vendor, fields, limiter, logKey));
+streamDeck.actions.registerAction(new MatchAction(vendor, fields, limiter, logKey));
 
 // The actions repaint themselves on fields.onChange (registered in CommandAction).
 
