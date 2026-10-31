@@ -226,6 +226,17 @@ describe("manifest.json", () => {
         }
       });
 
+      it("shows the first-run hint and opens Connection in the four key inspectors", () => {
+        const en = load("en").Localization as Record<string, string>;
+        const hint = "Keys stay blank until OBS is connected. Open Connection below.";
+        expect(en[hint]).toBeDefined();
+        for (const id of KEY_ACTIONS) {
+          const html = readFileSync(new URL(`ui/${id}.html`, sdPlugin), "utf8");
+          expect(html, id).toContain(hint);
+          expect(html, id).toMatch(/<details open>/);
+        }
+      });
+
       it("packages bin, ui, imgs, manifest and language files but not sources", () => {
         const ignore = readFileSync(new URL(".sdignore", sdPlugin), "utf8");
         for (const p of ["/src/", "/scripts/", "/node_modules/", "*.test.ts"]) expect(ignore).toContain(p);

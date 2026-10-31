@@ -32,7 +32,7 @@ import { ObsVendorClient, type VendorConfig } from "./vendor";
 type ConnectionSettings = { host?: string; port?: string | number; password?: string };
 
 const vendor = new ObsVendorClient();
-const fields = new FieldCache(vendor);
+const fields = new FieldCache(vendor, (message) => streamDeck.logger.warn(message));
 fields.start();
 
 // One instance per action id; the @action decorator on each class supplies its manifest UUID.

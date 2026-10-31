@@ -11,7 +11,10 @@ export class FieldCache {
   private isConnected = false;
   private readonly listeners: (() => void)[] = [];
 
-  constructor(private readonly vendor: VendorClient) {}
+  constructor(
+    private readonly vendor: VendorClient,
+    private readonly log: (message: string) => void = () => undefined,
+  ) {}
 
   start(): void {
     this.vendor.on("StateChanged", (data) => this.applyStateChanged(data as StateChangedEvent));
@@ -54,5 +57,14 @@ export class FieldCache {
     this.emit();
   }
 
-  private emit(): void { for (const cb of this.listeners) cb(); }
+  // One failing listener must not keep the others from seeing the change.
+  private emit(): void {
+    for (const cb of this.listeners) {
+      try {
+        cb();
+      } catch (err) {
+        this.log(`obs-scoreboard: field listener failed: ${String(err)}`);
+      }
+    }
+  }
 }

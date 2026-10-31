@@ -164,7 +164,8 @@ export class ObsVendorClient implements VendorClient {
       this.fields = undefined;
       this.state = undefined;
     }
-    for (const cb of this.statusHandlers) cb(connected); }
+    for (const cb of this.statusHandlers) cb(connected);
+  }
   private notifySynced(): void { for (const cb of this.syncedHandlers) cb(); }
 }
 

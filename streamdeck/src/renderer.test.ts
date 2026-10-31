@@ -15,6 +15,24 @@ const fontSize = (svg: string): number => {
   return Number(m![1]);
 };
 
+describe("renderer hardening", () => {
+  const wellFormed = (svg: string) => {
+    expect(svg).not.toMatch(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/);
+    expect(svg).not.toMatch(/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/);
+  };
+  it("strips XML-invalid control characters and lone surrogates from caption and value", () => {
+    const svg = keySvg(face({ caption: "A\u0001B\ud800", value: "1\u0002\n\udc00\ufffe2" }));
+    wellFormed(svg);
+    expect(() => svgDataUri(svg)).not.toThrow();
+    expect(svg).toContain(">AB");
+  });
+  it("keeps tab, line splitting and valid astral characters", () => {
+    const svg = keySvg(face({ value: "a\tb\n\u{1F600}" }));
+    expect(svg).toContain("a\tb");
+    expect(svg).toContain("\u{1F600}");
+  });
+});
+
 describe("renderer", () => {
   it("escapes & < > \" ' in every text", () => {
     expect(escapeXml(`&<>"'`)).toBe("&amp;&lt;&gt;&quot;&apos;");

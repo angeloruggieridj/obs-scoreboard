@@ -19,8 +19,17 @@ const MAX_CAPTION_SIZE = 20;
 const MIN_CAPTION_SIZE = 10;
 const CAPTION_BAND = 34;
 
+// Characters XML 1.0 forbids (controls except tab/LF/CR, and U+FFFE/U+FFFF) are dropped; lone
+// surrogates become U+FFFD, since encodeURIComponent throws on them.
+const XML_INVALID = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g;
+const LONE_SURROGATE = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g;
+
+export function sanitizeText(s: string): string {
+  return s.replace(XML_INVALID, "").replace(LONE_SURROGATE, "\ufffd");
+}
+
 export function escapeXml(s: string): string {
-  return s
+  return sanitizeText(s)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -42,10 +51,11 @@ function color(c: string, fallback: string): string {
 export function keySvg(face: KeyFace): string {
   const bg = color(face.background, "#000000");
   const fg = color(face.foreground, "#ffffff");
-  const lines = face.value.split("\n");
+  const caption = sanitizeText(face.caption);
+  const lines = sanitizeText(face.value).split("\n");
   const longest = Math.max(...lines.map((l) => [...l].length));
 
-  const captionSize = fit([...face.caption].length, MAX_CAPTION_SIZE, MIN_CAPTION_SIZE);
+  const captionSize = fit([...caption].length, MAX_CAPTION_SIZE, MIN_CAPTION_SIZE);
   // The value is shrunk to the widest line and to the height left per line.
   const bodyHeight = SIZE - CAPTION_BAND - PAD;
   const heightCap = bodyHeight / (lines.length * 1.1);
@@ -58,9 +68,9 @@ export function keySvg(face: KeyFace): string {
     `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}">`,
     `<rect width="${SIZE}" height="${SIZE}" fill="${bg}"/>`,
   ];
-  if (face.caption !== "") {
+  if (caption !== "") {
     out.push(
-      `<text class="caption" x="${SIZE / 2}" y="${PAD + captionSize * 0.9}" font-family="Arial, Helvetica, sans-serif" font-size="${captionSize}" fill="${fg}" fill-opacity="0.75" text-anchor="middle">${escapeXml(face.caption)}</text>`,
+      `<text class="caption" x="${SIZE / 2}" y="${PAD + captionSize * 0.9}" font-family="Arial, Helvetica, sans-serif" font-size="${captionSize}" fill="${fg}" fill-opacity="0.75" text-anchor="middle">${escapeXml(caption)}</text>`,
     );
   }
   lines.forEach((line, i) => {
@@ -74,5 +84,5 @@ export function keySvg(face: KeyFace): string {
 }
 
 export function svgDataUri(svg: string): string {
-  return `data:image/svg+xml;charset=utf8,${encodeURIComponent(svg)}`;
+  return `data:image/svg+xml;charset=utf8,${encodeURIComponent(sanitizeText(svg))}`;
 }

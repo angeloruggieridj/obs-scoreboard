@@ -270,4 +270,33 @@ describe("KeyController", () => {
     await flush();
     expect(a.images[a.images.length - 1]).toContain(">5<");
   });
+
+  it("a value with a lone surrogate or control character does not break render nor the other keys", async () => {
+    const { vendor, ctl, action, state, advance } = setup("display");
+    vendor.setConnected(true);
+    const bad = action("bad");
+    const good = action("good");
+    await ctl.appear(bad, { text: "{HOME_NAME}" });
+    await ctl.appear(good, { text: "{CLOCK}" });
+    await flush();
+    advance(200);
+    expect(() => state({ "home.name": "A\ud800\u0001B", clock: "10:00" })).not.toThrow();
+    await flush();
+    expect(good.images.at(-1)).toContain("10:00");
+    expect(bad.images.at(-1)).toContain("A�B");
+  });
+
+  it("repaints a static face after a rejected setImage", async () => {
+    const { vendor, ctl, action, advance } = setup("display");
+    vendor.setConnected(true);
+    const a = action("a");
+    a.setImage.mockRejectedValueOnce(new Error("device busy"));
+    await ctl.appear(a, { text: "X" });
+    await flush();
+    expect(a.images.length).toBe(0);
+    advance(200);
+    ctl.repaintAll();
+    await flush();
+    expect(a.images.length).toBe(1);
+  });
 });

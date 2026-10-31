@@ -125,4 +125,17 @@ describe("FieldCache", () => {
     await vendor.connect();
     expect(changed).toHaveBeenCalledTimes(3);
   });
+
+  it("keeps notifying the other listeners when one throws", () => {
+    const vendor = new FakeVendor();
+    const logged: string[] = [];
+    const cache = new FieldCache(vendor, (m) => logged.push(m));
+    cache.start();
+    const seen = vi.fn();
+    cache.onChange(() => { throw new Error("boom"); });
+    cache.onChange(seen);
+    expect(() => vendor.setConnected(true)).not.toThrow();
+    expect(seen).toHaveBeenCalledTimes(1);
+    expect(logged.length).toBe(1);
+  });
 });

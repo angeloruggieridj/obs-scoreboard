@@ -104,7 +104,16 @@ export class KeyController {
     await action.showAlert();
   }
 
+  // Never throws: render runs inside the cache's emit loop, so one key must not break the others.
   private render(tracked: Tracked): void {
+    try {
+      this.draw(tracked);
+    } catch (err) {
+      this.log(`obs-scoreboard: key render failed: ${String(err)}`);
+    }
+  }
+
+  private draw(tracked: Tracked): void {
     if (tracked.dead) return;
     const s = tracked.settings;
     const connected = this.cache.connected();
@@ -119,6 +128,17 @@ export class KeyController {
     if (tracked.queued === svg) return;
     tracked.queued = svg;
     const uri = svgDataUri(svg);
-    this.limiter.submit(tracked.action.id, () => tracked.action.setImage(uri));
+    // A failed paint forgets the memo, so the same face is tried again on the next repaint.
+    const failed = (): void => {
+      if (tracked.queued === svg) tracked.queued = undefined;
+    };
+    this.limiter.submit(tracked.action.id, () => {
+      try {
+        return Promise.resolve(tracked.action.setImage(uri)).catch(failed);
+      } catch (err) {
+        failed();
+        throw err;
+      }
+    });
   }
 }
