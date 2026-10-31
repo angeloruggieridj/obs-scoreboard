@@ -121,12 +121,31 @@ value, neutral background) instead of showing a stale or invented value. There i
 "disconnected" indicator: blank is the signal. The plugin reconnects by itself and repaints every key
 from the current state as soon as OBS answers.
 
-### Old actions
+### Legacy actions (hidden from the action list, still working)
 
 The 19 single-purpose actions of the first release (Toggle Clock, Score, Stat, Next Period, ...) are
 hidden from the action list but **still work**, so existing profiles keep their keys. Their titles now
 show the right live value: the score key shows its own team's score (it always showed the home score)
 and the stat keys show their stat (they showed nothing).
+
+The old actions map one-to-one to a protocol command (UUID is `com.angeloruggieri.obs-scoreboard.<suffix>`).
+Only the parameterised ones have settings: clock-adjust/clock-set take minutes and seconds, score/stat take
+team/stat/delta, set-team-name takes team and name, penalty-add takes team, player and a penalty option,
+penalty-edit/penalty-cancel take a penalty id, penalty-cancel-active takes team and slot, stoppage-set/add
+take minutes, and new-match takes a sport and the Confirmed flag.
+
+| UUID suffix | Request |
+|---|---|
+| `clock-toggle` / `clock-start` / `clock-stop` / `clock-reset` | `ClockToggle` / `ClockStart` / `ClockStop` / `ClockReset` |
+| `clock-adjust` / `clock-set` | `ClockAdjust` / `ClockSet` |
+| `period-next` / `period-prev` | `PeriodNext` / `PeriodPrev` |
+| `score` | `AddStat` (`score`) |
+| `stat` | `AddStat` (`shots`/`fouls`/`fouls2`) |
+| `set-team-name` | `SetTeamName` |
+| `penalty-add` / `penalty-edit` / `penalty-cancel` | `PenaltyAdd` / `PenaltyEdit` / `PenaltyCancel` |
+| `penalty-cancel-active` | `PenaltyCancelActive` |
+| `stoppage-set` / `stoppage-add` | `StoppageSet` (absolute minutes) / `StoppageAdd` (relative, signed) |
+| `end-match` / `new-match` | `EndMatch` / `NewMatch` (`sport`, `confirmed`) |
 
 ## Language
 

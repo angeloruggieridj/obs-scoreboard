@@ -156,9 +156,16 @@ jobs:
           # The Stream Deck plugin comes from its own job, one folder per
           # artifact. It is named like the other packages so the attestation
           # glob below (obs-scoreboard-<version>-*) covers it too.
-          for candidate in streamdeck-release-package/*.streamDeckPlugin; do
-            mv "${candidate}" "${root_dir}/obs-scoreboard-${{ steps.buildspec.outputs.version }}-streamdeck.streamDeckPlugin"
-          done
+          # nullglob would turn a wrong artifact layout into "nothing to move"
+          # and publish a release without the plugin, so insist on one match.
+          sd=(streamdeck-release-package/*.streamDeckPlugin)
+          if [[ ${#sd[@]} -ne 1 ]]; then
+            echo "::error::expected exactly one Stream Deck package in streamdeck-release-package/, found ${#sd[@]}"
+            exit 1
+          fi
+          sd_asset="obs-scoreboard-${{ steps.buildspec.outputs.version }}-streamdeck.streamDeckPlugin"
+          mv "${sd[0]}" "${root_dir}/${sd_asset}"
+          [[ -f "${root_dir}/${sd_asset}" ]] || { echo "::error::${sd_asset} is missing after the rename"; exit 1; }
 
           for variant_data in "${variants[@]}"; do
             IFS=';' read -r variant suffix <<< "${variant_data}"
@@ -176,6 +183,13 @@ jobs:
           : Generate Checksums 🪪
           if [[ "${RUNNER_DEBUG}" ]]; then set -x; fi
           shopt -s extglob
+
+          # The release must carry the Stream Deck plugin; never checksum around its absence.
+          sd_files=(${{ github.workspace }}/*.streamDeckPlugin)
+          if [[ ${#sd_files[@]} -ne 1 || ! -f "${sd_files[0]}" ]]; then
+            echo "::error::the Stream Deck package is missing from the workspace"
+            exit 1
+          fi
 
           echo "### Checksums" > ${{ github.workspace }}/CHECKSUMS.txt
           for file in ${{ github.workspace }}/@(*.exe|*.deb|*.ddeb|*.pkg|*.tar.xz|*.zip|*.streamDeckPlugin); do
