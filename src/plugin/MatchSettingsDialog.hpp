@@ -65,6 +65,7 @@ public:
         std::string fileOutputDir;
         bool comfortableDock = false;
         bool updateCheck = true;
+        sb::StartupMode startupMode = sb::StartupMode::NewMatch;
         std::string homeColor; // "#RRGGBB" or empty = the side's default
         std::string awayColor;
         sb::PeriodBarMode periodBar = sb::PeriodBarMode::Remaining;
@@ -161,6 +162,7 @@ private:
     std::string scoreColor_;
     std::string foulColor_;
     QComboBox* density_ = nullptr;
+    QComboBox* startupMode_ = nullptr;
     std::string homeColor_;
     std::string awayColor_;
     std::string barColor_;

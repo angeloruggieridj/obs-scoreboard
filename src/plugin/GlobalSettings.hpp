@@ -18,6 +18,7 @@ public:
     void rememberSettings(const sb::MatchSettings& settings);
     void setColors(std::string scoreColor, std::string foulColor);
     void setUpdateCheck(bool enabled);
+    void setStartupMode(sb::StartupMode mode);
     void setComfortableDock(bool comfortable);
     // Accent colors of the two team cards ("" = the default blue / orange).
     void setTeamColors(std::string home, std::string away);

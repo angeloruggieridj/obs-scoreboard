@@ -9,6 +9,7 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- **Restore the previous match at start (option).** *Settings → Match control → When OBS starts* lets you choose between starting a new match (default) and restoring the match of the previous session: scores, period, fouls, penalties, events and the clock value come back with the clock stopped, since it cannot count the time OBS was closed. A session that saved nothing, or an unreadable file, starts a new match.
 - **Stream Deck: configurable keys with live values.** Four actions under *ScoreBoard Control* (Display, Clock Key, Counter, Match Key) draw the live clock, score, period, fouls or penalties on the key and run the matching command.
 - **Display-only keys**: the Display action shows values and does nothing when pressed.
 - **`{TOKEN}` placeholders** in the key text (`{CLOCK}`, `{HOME_SCORE}`, `{AWAY_PENALTY1_TIME}`, ...), with an *Insert value* menu and a live preview; a `+1 HOME GOAL` key is a Counter with team home, stat score, delta +1.

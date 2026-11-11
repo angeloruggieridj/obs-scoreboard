@@ -121,6 +121,7 @@ Off by default. Turn it on in **⚙ → Remote**: *View only* gives one link tha
 |---|---|---|
 | File output | *Match settings → Output* | Off by default. One `.txt` per value in a folder you choose, rewritten only when its content changes. |
 | Event log | Gear icon → *Match control → Event log…* | Lists events with times; exports YouTube chapters (`0:00 Title`) from stream start, recording start or game time, as text. |
+| Start behavior | Gear icon → *Match control → When OBS starts* | *Start a new match* (default) or *Restore the previous match*: scores, period, fouls, penalties, events and the clock value come back with the clock stopped (it cannot count the time OBS was closed). Nothing saved by the last session means a new match. The *Resume previous match* button does the same on demand. |
 | Update check | Gear icon → *Updates* | *Check for updates now* asks GitHub on demand; *Check for updates at start* does it once per start. When a newer release exists, the page shows its changelog and the dock shows an "Update" button. Sends only the plugin version; notifies, never installs. |
 
 ### Look
@@ -245,6 +246,7 @@ Spenta di default. Si attiva da **⚙ → Remoto**: *Solo visione* dà un link c
 |---|---|---|
 | Output su file | *Impostazioni partita → Output* | Spento di default. Un `.txt` per valore nella cartella scelta, riscritto solo se il contenuto cambia. |
 | Registro eventi | Ingranaggio → *Gestione partita → Registro eventi…* | Elenca gli eventi con l'orario; esporta i capitoli YouTube (`0:00 Titolo`) da inizio diretta, inizio registrazione o tempo di gioco, come testo. |
+| Avvio di OBS | Ingranaggio → *Gestione partita → All'avvio di OBS* | *Avvia una nuova partita* (predefinito) oppure *Ripristina la partita precedente*: punteggi, periodo, falli, penalità, eventi e valore del cronometro tornano con il cronometro fermo (non può contare il tempo in cui OBS era chiuso). Se la sessione precedente non ha salvato nulla parte una nuova partita. Il pulsante *Riprendi partita precedente* fa lo stesso a richiesta. |
 | Controllo aggiornamenti | Ingranaggio → *Aggiornamenti* | *Controlla aggiornamenti ora* interroga GitHub su richiesta; *Controlla gli aggiornamenti all'avvio* lo fa una volta per avvio. Se esiste una versione più nuova la pagina mostra il changelog e il pannello un pulsante "Aggiorna". Invia solo la versione del plugin; avvisa, non installa. |
 
 ### Aspetto

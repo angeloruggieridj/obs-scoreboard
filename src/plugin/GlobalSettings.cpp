@@ -96,6 +96,12 @@ void GlobalSettings::setComfortableDock(bool comfortable) {
     save();
 }
 
+void GlobalSettings::setStartupMode(sb::StartupMode mode) {
+    if (prefs_.startupMode == mode) return;
+    prefs_.startupMode = mode;
+    save();
+}
+
 void GlobalSettings::setUpdateCheck(bool enabled) {
     if (prefs_.updateCheck == enabled) return;
     prefs_.updateCheck = enabled;

@@ -610,6 +610,23 @@ void MatchSettingsDialog::buildActionsPage(QWidget* page) {
         ++row;
     }
     outer->addWidget(group);
+
+    // What OBS does with the match at its next start; applied with the rest of the preferences.
+    auto* startup = new QGroupBox(text("Settings.Group.Startup"), page);
+    auto* startupForm = makeForm(startup);
+    startupMode_ = new QComboBox(startup);
+    startupMode_->addItem(text("Settings.Startup.New"),
+                          static_cast<int>(sb::StartupMode::NewMatch));
+    startupMode_->addItem(text("Settings.Startup.Restore"),
+                          static_cast<int>(sb::StartupMode::RestorePrevious));
+    startupMode_->setCurrentIndex(
+        std::max(0, startupMode_->findData(static_cast<int>(prefs_.startupMode))));
+    startupForm->addRow(text("Settings.Startup"), startupMode_);
+    auto* startupHelp = new QLabel(text("Settings.Startup.Help"), startup);
+    startupHelp->setWordWrap(true);
+    dockstyle::setProp(startupHelp, dockstyle::kText, QStringLiteral("muted"));
+    startupForm->addRow(startupHelp);
+    outer->addWidget(startup);
     outer->addStretch(1);
 }
 
@@ -849,6 +866,7 @@ bool MatchSettingsDialog::collect(Result& out, QString* problem) const {
     out.foulColor = foulColor_;
     out.comfortableDock = density_ && density_->currentData().toInt() == 1;
     out.updateCheck = updateAtStart_->isChecked();
+    out.startupMode = static_cast<sb::StartupMode>(startupMode_->currentData().toInt());
     out.homeColor = homeColor_;
     out.awayColor = awayColor_;
     out.periodBar = static_cast<sb::PeriodBarMode>(periodBar_->currentData().toInt());
