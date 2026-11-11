@@ -3,7 +3,12 @@
   <head lang="en">
     <title>obs-scoreboard — Clock</title>
     <meta charset="utf-8" />
-    <style>[hidden] { display: none !important; }</style>
+    <style>
+      [hidden] { display: none !important; }
+      /* Connection group: sdpi-components has no collapsible; same palette as the sdpi controls (dark inspector). */
+      details { color: #969696; font-family: "Segoe UI", Arial, Roboto, Helvetica, sans-serif; font-size: 9pt; margin: 10px 0; }
+      summary { color: #d8d8d8; cursor: pointer; padding: 4px 8px; font-weight: 600; }
+    </style>
     <script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
     <script src="keytext.js"></script>
   </head>
@@ -29,7 +34,7 @@
       <sdpi-textfield setting="text" default=""></sdpi-textfield>
     </sdpi-item>
     <sdpi-item label="Insert value">
-      <select id="insert"><option value="">Choose a value…</option></select>
+      <sdpi-select id="insert"><option value="">Choose a value…</option></sdpi-select>
     </sdpi-item>
     <sdpi-item label="Preview"><div id="preview"></div></sdpi-item>
     <sdpi-item label="Caption">

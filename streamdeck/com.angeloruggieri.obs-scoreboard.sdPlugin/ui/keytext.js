@@ -119,9 +119,13 @@ if (typeof document !== "undefined") {
       }
       menu.addEventListener("mousedown", remember);
       menu.addEventListener("focus", remember);
-      menu.addEventListener("change", () => {
-        if (menu.value) insert(menu.value);
-        menu.value = "";
+      // sdpi-select keeps its <select> in a shadow root and announces changes with "valuechange" on the host.
+      // It has no setting attribute, so the chosen token is never saved as a setting; the control is reset after use.
+      menu.addEventListener("valuechange", () => {
+        if (menu.value) {
+          insert(menu.value);
+          menu.value = "";
+        }
       });
     }
     const f = field();

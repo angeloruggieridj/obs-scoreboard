@@ -219,7 +219,7 @@ describe("manifest.json", () => {
         for (const id of KEY_ACTIONS) {
           const html = readFileSync(new URL(`ui/${id}.html`, sdPlugin), "utf8");
           const texts = [
-            ...[...html.matchAll(/label="([^"]+)"/g)].map((m) => m[1]!),
+            ...[...html.matchAll(/label="([^"]+)"/g)].map((m) => m[1]!),
             ...[...html.matchAll(/<(?:option|summary)[^>]*>([^<]+)</g)].map((m) => m[1]!.trim()),
           ];
           for (const t of texts.filter((x) => /[A-Za-z]{2}/.test(x))) expect(en[t], `${id}: no localization for "${t}"`).toBeDefined();
@@ -235,6 +235,19 @@ describe("manifest.json", () => {
           expect(html, id).toContain(hint);
           expect(html, id).toMatch(/<details open>/);
         }
+      });
+
+      it("uses only sdpi-components controls and a readable Connection section in the four key inspectors", () => {
+        for (const id of KEY_ACTIONS) {
+          const html = readFileSync(new URL(`ui/${id}.html`, sdPlugin), "utf8");
+          expect(html, `${id}: native select`).not.toMatch(/<select/);
+          expect(html, `${id}: native color input`).not.toMatch(/<input[^>]*type=["']?color/);
+          expect(html, `${id}: details styled`).toMatch(/summary\s*\{[^}]*color:\s*#d8d8d8/);
+          expect(html, `${id}: details text styled`).toMatch(/details\s*\{[^}]*color:\s*#969696/);
+        }
+        const insert = readFileSync(new URL("ui/display.html", sdPlugin), "utf8");
+        expect(insert).toMatch(/<sdpi-select[^>]*id="insert"/);
+        expect(insert).not.toMatch(/<sdpi-select[^>]*id="insert"[^>]*setting=/);
       });
 
       it("packages bin, ui, imgs, manifest and language files but not sources", () => {
