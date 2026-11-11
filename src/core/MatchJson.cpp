@@ -10,6 +10,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "Periods.hpp"
+
 namespace sb {
 
 using nlohmann::json;
@@ -256,6 +258,22 @@ void from_json(const json& j, StrengthFormat& f) {
     j.at("uneven").get_to(f.uneven);
 }
 
+// Reads a period suffix. Files from 1.0/1.1 hold a label list under legacyKey instead: it is
+// converted when possible, and anything odd becomes an empty suffix rather than a load failure.
+std::string periodSuffixFromJson(const json& j, const char* key, const char* legacyKey) {
+    if (const auto it = j.find(key); it != j.end()) {
+        return it->is_string() ? sanitizePeriodSuffix(it->get<std::string>()) : std::string();
+    }
+    const auto legacy = j.find(legacyKey);
+    if (legacy == j.end() || !legacy->is_array()) return std::string();
+    std::vector<std::string> labels;
+    for (const json& entry : *legacy) {
+        if (!entry.is_string()) return std::string();
+        labels.push_back(entry.get<std::string>());
+    }
+    return suffixFromLegacyLabels(labels);
+}
+
 void to_json(json& j, const MatchSettings& s) {
     j = {{"sport", s.sport},
          {"homeName", s.homeName},
@@ -266,8 +284,8 @@ void to_json(json& j, const MatchSettings& s) {
          {"penaltyLabelFormat", s.penaltyLabelFormat},
          {"strength", s.strength},
          {"playTimeFormat", s.playTimeFormat},
-         {"regulationLabels", s.regulationLabels},
-         {"overtimeLabels", s.overtimeLabels}};
+         {"regulationSuffix", s.regulationSuffix},
+         {"overtimeSuffix", s.overtimeSuffix}};
 }
 void from_json(const json& j, MatchSettings& s) {
     j.at("sport").get_to(s.sport);
@@ -279,8 +297,8 @@ void from_json(const json& j, MatchSettings& s) {
     j.at("penaltyLabelFormat").get_to(s.penaltyLabelFormat);
     j.at("strength").get_to(s.strength);
     j.at("playTimeFormat").get_to(s.playTimeFormat);
-    j.at("regulationLabels").get_to(s.regulationLabels);
-    j.at("overtimeLabels").get_to(s.overtimeLabels);
+    s.regulationSuffix = periodSuffixFromJson(j, "regulationSuffix", "regulationLabels");
+    s.overtimeSuffix = periodSuffixFromJson(j, "overtimeSuffix", "overtimeLabels");
 }
 
 void to_json(json& j, const Penalty& p) {

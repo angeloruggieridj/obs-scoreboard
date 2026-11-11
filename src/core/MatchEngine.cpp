@@ -17,8 +17,8 @@ MatchEngine::MatchEngine(MatchSettings settings) : settings_(std::move(settings)
     pc.overtimePeriods = sp.overtimePeriods;
     pc.overtimeDuration = sp.overtimeDuration;
     pc.continuousDisplay = sp.continuousDisplay;
-    pc.regulationLabels = settings_.regulationLabels;
-    pc.overtimeLabels = settings_.overtimeLabels;
+    pc.regulationSuffix = settings_.regulationSuffix;
+    pc.overtimeSuffix = settings_.overtimeSuffix;
     periods_.configure(pc);
     counters_.setFoulReset(sp.foulReset);
     enterPeriod(1);

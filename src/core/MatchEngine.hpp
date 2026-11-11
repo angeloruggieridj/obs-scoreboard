@@ -32,8 +32,8 @@ struct MatchSettings {
     std::string penaltyLabelFormat = "{player} {time}"; // placeholders {player} {time} {phase2}
     StrengthFormat strength;
     TimeFormat playTimeFormat = TimeFormat::MinutesSeconds;
-    std::vector<std::string> regulationLabels;
-    std::vector<std::string> overtimeLabels;
+    std::string regulationSuffix; // appended to the period number: "T" shows 1T, 2T
+    std::string overtimeSuffix;   // same for overtime: "TS" shows 1TS, 2TS (empty: OT, OT2)
 
     static MatchSettings forSport(const SportPreset& sport) {
         MatchSettings s;

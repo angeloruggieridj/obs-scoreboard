@@ -36,10 +36,11 @@ TEST_CASE("default labels are numbers then OT, OT2, ...") {
     CHECK(p.hasNext()); // unlimited overtime
 }
 
-TEST_CASE("custom labels, with fallback when the list is short") {
+TEST_CASE("suffixes are appended to the period number") {
     PeriodConfig c = soccer();
-    c.regulationLabels = {"1T", "2T"};
-    c.overtimeLabels = {"1TS"};
+    c.overtimePeriods = 3;
+    c.regulationSuffix = "T";
+    c.overtimeSuffix = "TS";
     Periods p;
     p.configure(c);
     CHECK(p.label() == "1T");
@@ -48,7 +49,51 @@ TEST_CASE("custom labels, with fallback when the list is short") {
     p.next();
     CHECK(p.label() == "1TS");
     p.next();
+    CHECK(p.label() == "2TS");
+}
+
+TEST_CASE("empty suffixes keep the defaults") {
+    PeriodConfig c = soccer();
+    c.overtimePeriods = 3;
+    Periods p;
+    p.configure(c);
+    CHECK(p.label() == "1");
+    p.next();
+    CHECK(p.label() == "2");
+    p.next();
+    CHECK(p.label() == "OT");
+    p.next();
     CHECK(p.label() == "OT2");
+    p.next();
+    CHECK(p.label() == "OT3");
+}
+
+TEST_CASE("suffixes are trimmed and length-limited") {
+    CHECK(sanitizePeriodSuffix("  T \t") == "T");
+    CHECK(sanitizePeriodSuffix("   ") == "");
+    CHECK(sanitizePeriodSuffix("a,b") == "a,b");
+    CHECK(sanitizePeriodSuffix("123456789") == "12345678");
+    // Limit counts characters, not bytes: 8 two-byte characters are kept whole.
+    CHECK(sanitizePeriodSuffix("\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8") ==
+          "\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8");
+    PeriodConfig c = soccer();
+    c.regulationSuffix = "  T  ";
+    Periods p;
+    p.configure(c);
+    CHECK(p.label() == "1T");
+}
+
+TEST_CASE("legacy label lists convert to a common suffix") {
+    using V = std::vector<std::string>;
+    CHECK(suffixFromLegacyLabels(V{"1T", "2T"}) == "T");
+    CHECK(suffixFromLegacyLabels(V{"1T", "2S"}) == "");
+    CHECK(suffixFromLegacyLabels(V{"", "2T"}) == "T");
+    CHECK(suffixFromLegacyLabels(V{"1TS", "2TS"}) == "TS");
+    CHECK(suffixFromLegacyLabels(V{"OT", "OT2"}) == "");
+    CHECK(suffixFromLegacyLabels(V{"T", "T"}) == "");
+    CHECK(suffixFromLegacyLabels(V{"1\xC2\xB0", "2\xC2\xB0"}) == "\xC2\xB0");
+    CHECK(suffixFromLegacyLabels(V{}) == "");
+    CHECK(suffixFromLegacyLabels(V{"", ""}) == "");
 }
 
 TEST_CASE("bounds on next and prev") {

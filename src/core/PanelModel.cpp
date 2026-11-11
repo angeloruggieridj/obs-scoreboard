@@ -16,14 +16,6 @@ int hexValue(char c) {
     return -1;
 }
 
-std::string trimmed(std::string_view s) {
-    std::size_t begin = 0;
-    std::size_t end = s.size();
-    while (begin < end && (s[begin] == ' ' || s[begin] == '\t')) ++begin;
-    while (end > begin && (s[end - 1] == ' ' || s[end - 1] == '\t')) --end;
-    return std::string(s.substr(begin, end - begin));
-}
-
 } // namespace
 
 std::optional<std::uint32_t> parseColor(std::string_view text) {
@@ -93,31 +85,6 @@ std::string formatScoreValues(const std::vector<int>& values) {
     for (std::size_t i = 0; i < values.size(); ++i) {
         if (i) out += ", ";
         out += std::to_string(values[i]);
-    }
-    return out;
-}
-
-std::vector<std::string> parseLabelList(std::string_view text) {
-    std::vector<std::string> out;
-    if (trimmed(text).empty()) return out;
-    std::size_t start = 0;
-    while (true) {
-        const std::size_t comma = text.find(',', start);
-        if (comma == std::string_view::npos) {
-            out.push_back(trimmed(text.substr(start)));
-            break;
-        }
-        out.push_back(trimmed(text.substr(start, comma - start)));
-        start = comma + 1;
-    }
-    return out;
-}
-
-std::string formatLabelList(const std::vector<std::string>& labels) {
-    std::string out;
-    for (std::size_t i = 0; i < labels.size(); ++i) {
-        if (i) out += ", ";
-        out += labels[i];
     }
     return out;
 }

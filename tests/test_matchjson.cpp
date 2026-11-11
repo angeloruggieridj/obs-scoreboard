@@ -29,7 +29,7 @@ std::optional<MatchSnapshot> parseNoThrow(const std::string& text, std::string* 
 MatchEngine busyHockeyMatch() {
     MatchSettings s = MatchSettings::forSport(*findSport("ice_hockey"));
     s.homeName = "Città";
-    s.regulationLabels = {"1°", "2°", "3°"};
+    s.regulationSuffix = "°";
     s.tenthsInLastMinute = true;
     MatchEngine e(s);
     e.apply(cmd::AddStat{Team::Home, Stat::Score, 3}, 0);
@@ -445,8 +445,8 @@ TEST_CASE("settings round-trip through JSON") {
     s.penaltyLabelFormat = "#{player} {time}";
     s.strength.even = "even";
     s.playTimeFormat = TimeFormat::HoursMinutesSeconds;
-    s.regulationLabels = {"1T", "2T"};
-    s.overtimeLabels = {"1TS", "2TS"};
+    s.regulationSuffix = "T";
+    s.overtimeSuffix = "TS";
     s.sport.scoreValues = {5, 1};
     std::string error;
     const auto out = settingsFromJson(settingsToJson(s), &error);
@@ -454,8 +454,54 @@ TEST_CASE("settings round-trip through JSON") {
     CHECK(settingsToJson(*out) == settingsToJson(s));
     CHECK(out->homeName == "Città");
     CHECK(out->sport.scoreValues == std::vector<int>{5, 1});
-    CHECK(out->regulationLabels == std::vector<std::string>{"1T", "2T"});
+    CHECK(out->regulationSuffix == "T");
+    CHECK(out->overtimeSuffix == "TS");
     CHECK(out->stoppage == StoppageMode::SecondaryCounter);
+}
+
+namespace {
+// Settings JSON as written by 1.0/1.1: label lists instead of suffixes.
+std::string legacySettingsJson(const std::string& regulation, const std::string& overtime) {
+    auto j = nlohmann::json::parse(settingsToJson(MatchSettings::forSport(*findSport("futsal"))));
+    j.erase("regulationSuffix");
+    j.erase("overtimeSuffix");
+    if (!regulation.empty()) j["regulationLabels"] = nlohmann::json::parse(regulation);
+    if (!overtime.empty()) j["overtimeLabels"] = nlohmann::json::parse(overtime);
+    return j.dump();
+}
+} // namespace
+
+TEST_CASE("legacy label lists in settings JSON are converted to suffixes") {
+    std::string error;
+    auto out = settingsFromJson(legacySettingsJson(R"(["1T","2T"])", R"(["1TS","2TS"])"), &error);
+    REQUIRE_MESSAGE(out.has_value(), error);
+    CHECK(out->regulationSuffix == "T");
+    CHECK(out->overtimeSuffix == "TS");
+
+    out = settingsFromJson(legacySettingsJson(R"(["1T","2S"])", "[]"), &error);
+    REQUIRE_MESSAGE(out.has_value(), error);
+    CHECK(out->regulationSuffix == "");
+    CHECK(out->overtimeSuffix == "");
+
+    out = settingsFromJson(legacySettingsJson(R"(["","2T"])", ""), &error);
+    REQUIRE_MESSAGE(out.has_value(), error);
+    CHECK(out->regulationSuffix == "T");
+
+    // Odd values never fail the load.
+    out = settingsFromJson(legacySettingsJson(R"("1T,2T")", "[1,2]"), &error);
+    REQUIRE_MESSAGE(out.has_value(), error);
+    CHECK(out->regulationSuffix == "");
+    CHECK(out->overtimeSuffix == "");
+}
+
+TEST_CASE("a suffix read from JSON is trimmed and limited") {
+    auto j = nlohmann::json::parse(settingsToJson(MatchSettings::forSport(*findSport("futsal"))));
+    j["regulationSuffix"] = "  T  ";
+    j["overtimeSuffix"] = "123456789";
+    const auto out = settingsFromJson(j.dump(), nullptr);
+    REQUIRE(out.has_value());
+    CHECK(out->regulationSuffix == "T");
+    CHECK(out->overtimeSuffix == "12345678");
 }
 
 TEST_CASE("every built-in sport's settings round-trip") {
