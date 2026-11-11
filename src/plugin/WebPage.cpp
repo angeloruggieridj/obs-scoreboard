@@ -10,7 +10,7 @@
 
 namespace {
 
-constexpr const char* kStyle = R"HTML(<!doctype html>
+constexpr char kStyle[] = R"HTML(<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><title>ScoreBoard</title>
@@ -120,7 +120,7 @@ body.gone .bt:not(#vib){cursor:not-allowed}
 </main>
 )HTML";
 
-constexpr const char* kScript = R"HTML(<script>
+constexpr char kScriptA[] = R"HTML(<script>
 "use strict";
 var CONTROL=__CONTROL__, T=__I18N__, KEY=new URLSearchParams(location.search).get("k")||"";
 var $=function(id){return document.getElementById(id)}, t=function(k){return T[k]||k};
@@ -165,8 +165,10 @@ function buzz(p){
 function say(text){$("msg").textContent=text||"";clearTimeout(msgTimer);if(text)msgTimer=setTimeout(function(){say("")},4000)}
 function api(path,body){
   var opt=body===undefined?{cache:"no-store"}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)};
-  if(body===undefined&&window.AbortController){var ac=new AbortController();opt.signal=ac.signal;setTimeout(function(){ac.abort()},2500)}  /* a silent host must count as lost too */
-  return fetch(path+"?k="+encodeURIComponent(KEY),opt).then(function(r){return r.json()})}
+  var ab=0;
+  if(body===undefined&&window.AbortController){var ac=new AbortController();opt.signal=ac.signal;ab=setTimeout(function(){ac.abort()},2500)}  /* a silent host must count as lost too */
+  var done=function(){clearTimeout(ab)};
+  return fetch(path+"?k="+encodeURIComponent(KEY),opt).then(function(r){done();return r.json()},function(e){done();throw e})}
 function send(name,args){
   if(gone)return Promise.resolve();
   buzz(12);
@@ -235,7 +237,9 @@ function paintTeam(side,s){
       var m=el("i");m.style.width=(p.queued?100:p.percent)+"%";row.appendChild(m);T0.penList.appendChild(row)})}
   else rows.forEach(function(p,i){var m=T0.penList.children[i]&&T0.penList.children[i].lastChild;if(m)m.style.width=(p.queued?100:p.percent)+"%"})}
 
-/* ---- the border of the clock card as the progress of the period ---- */
+)HTML";
+
+constexpr char kScriptB[] = R"HTML(/* ---- the border of the clock card as the progress of the period ---- */
 function paintBar(K){
   var card=$("card"),w=card.clientWidth,h=card.clientHeight,r=6,d=3;
   var svg=$("prog"),bar=$("bar");
@@ -324,8 +328,13 @@ function poll(){
   clearTimeout(timer);
   if(busy)return;
   busy=true;
-  api("/api/state").then(function(r){lost=0;setGone(false);if(r.state)render(r.state);badge()})
-   .catch(function(){lost++;badge()})
+  api("/api/state").then(function(r){
+    if(r.state){lost=0;setGone(false);render(r.state)}else lost++;   /* an answer without a state is not a recovery */
+    badge()})
+   .catch(function(e){
+    /* a slow poll while the stream is healthy is OBS being busy, not OBS being gone */
+    try{if(!(live&&e&&e.name==="AbortError"))lost++;badge()}catch(x){}})
+   .catch(function(){})
    .then(function(){busy=false;timer=setTimeout(poll,live?3000:350)})}
 function openStream(){
   if(!window.EventSource)return;
@@ -355,10 +364,14 @@ document.title="ScoreBoard";badge();openStream();poll();requestAnimationFrame(fr
 </script></body></html>
 )HTML";
 
+// One MSVC string literal may not pass about 16380 bytes: keep every piece well under, split before it grows.
+static_assert(sizeof(kStyle) < 15000 && sizeof(kScriptA) < 15000 && sizeof(kScriptB) < 15000,
+              "a page literal is near the MSVC limit: split it");
+
 } // namespace
 
 std::string webPageHtml(bool canControl, const std::string& i18nJson) {
-    std::string page = std::string(kStyle) + kScript;
+    std::string page = std::string(kStyle) + kScriptA + kScriptB;
     const auto replace = [&page](const std::string& token, const std::string& value) {
         const std::size_t at = page.find(token);
         if (at != std::string::npos) page.replace(at, token.size(), value);
