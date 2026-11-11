@@ -74,6 +74,7 @@ bool VendorApi::start() {
                 [this](const sb::FieldValues& f) { onFieldsChanged(f); });
         connect(driver_, &ClockDriver::commandApplied, this, [this]() { onCommandApplied(); });
         connect(driver_, &ClockDriver::matchReplaced, this, [this]() { onMatchReplaced(); });
+        connect(driver_, &ClockDriver::runningChanged, this, [this](bool) { onRunningChanged(); });
     }
     return true;
 }
@@ -147,6 +148,15 @@ void VendorApi::onFieldsChanged(const sb::FieldValues& fields) {
     publishScoreChanges(fields);
     previousFields_ = fields;
     publishNewEvents();
+}
+
+void VendorApi::onRunningChanged() {
+    // Starting/stopping the clock changes no text, so fieldsChanged may not fire: tell the clients
+    // with an empty `changed`. Skipped while a match is replaced (onMatchReplaced sends the full state).
+    if (!driver_ || driver_->isReplacingMatch()) return;
+    sendEvent("StateChanged",
+              sb::vendorStateChangedJson(previousFields_, previousFields_,
+                                         driver_->engine().clock().running(), matchEnded()));
 }
 
 void VendorApi::onCommandApplied() {

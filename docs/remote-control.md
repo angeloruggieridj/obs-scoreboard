@@ -112,7 +112,7 @@ An object with **all 28** keys of `sb::fieldKey(FieldId)` (`clock`, `period`, `h
 
 | `<EventName>` | `eventData` |
 |---|---|
-| `StateChanged` | `{"changed": {"<fieldKey>": "<value>", …}, "clockRunning": bool, "matchEnded": bool}` — `changed` holds **only** the fields whose text changed; after `NewMatch`/`replaceMatch` it holds **all 28** fields (empty ones included) |
+| `StateChanged` | `{"changed": {"<fieldKey>": "<value>", …}, "clockRunning": bool, "matchEnded": bool}` — `changed` holds **only** the fields whose text changed; after `NewMatch`/`replaceMatch` it holds **all 28** fields (empty ones included). It is also emitted when the clock starts or stops, with an empty `changed` (`clockRunning` carries the new state) |
 | `PeriodEnded` | `{"period": int, "label": "<period label>"}` |
 | `MatchEnded` | `{"period": int, "label": "<period label>"}` |
 | `ScoreChanged` | `{"team":"home"\|"away", "score": int, "homeScore": int, "awayScore": int}` |

@@ -226,6 +226,14 @@ TEST_CASE("StateChanged lists only the fields that changed") {
     CHECK(j["matchEnded"] == false);
 }
 
+TEST_CASE("StateChanged with no changed field still carries clockRunning") {
+    const FieldValues fields = engineFor("ice_hockey").fields();
+    CHECK(json::parse(vendorStateChangedJson(fields, fields, false, false)) ==
+          json{{"changed", json::object()}, {"clockRunning", false}, {"matchEnded", false}});
+    CHECK(json::parse(vendorStateChangedJson(fields, fields, true, false)) ==
+          json{{"changed", json::object()}, {"clockRunning", true}, {"matchEnded", false}});
+}
+
 TEST_CASE("a full StateChanged lists every field, empty ones included") {
     const FieldValues fields = engineFor("basketball").fields();
     const json j = json::parse(vendorFullStateJson(fields, false, false));

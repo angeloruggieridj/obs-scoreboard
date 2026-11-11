@@ -1145,6 +1145,17 @@ void Run::checkVendorApi() {
         fail("vendorApi: StateChanged did not carry exactly the changed field");
     }
 
+    // --- Stopping the clock changes no text, yet clients must learn clockRunning=false. ---
+    driver_->apply(sb::cmd::ClockStart{});
+    fake.events_.clear();
+    driver_->apply(sb::cmd::ClockStop{});
+    if (!hasEvent("StateChanged", [](const nlohmann::json& j) {
+            return j["clockRunning"] == false && j["changed"].is_object();
+        })) {
+        vendorApi_ = false;
+        fail("vendorApi: stopping the clock did not publish StateChanged");
+    }
+
     // --- MatchEnded once; a new match does not re-announce the old events. ---
     fake.events_.clear();
     driver_->apply(sb::cmd::EndMatch{});
