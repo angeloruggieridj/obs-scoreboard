@@ -61,8 +61,44 @@ declare const keytextShape: {
   MATCH_OPS: string[];
   CLOCK_OPS: string[];
   render: (template: string, values: Record<string, string>) => string;
+  bindInsertMenu: (menu: EventTarget & { value: string }, onInsert: (token: string) => void) => void;
 };
 const keytext = loadKeytext();
+
+describe("Insert value menu", () => {
+  // The value setter of sdpi-select fires an event on every assignment, as modelled here.
+  const makeMenu = (events: string[]) => {
+    const t = new EventTarget();
+    let v = "";
+    const menu = Object.assign(t, {}) as EventTarget & { value: string };
+    Object.defineProperty(menu, "value", {
+      get: () => v,
+      set: (x: string) => { if (v !== x) { v = x; for (const e of events) t.dispatchEvent(new Event(e)); } },
+    });
+    return menu;
+  };
+  for (const ev of ["valuechange", "change", "input"]) {
+    it(`inserts exactly once per choice on "${ev}" and never for the empty value`, () => {
+      const menu = makeMenu([ev]);
+      const got: string[] = [];
+      keytext.bindInsertMenu(menu, (t) => got.push(t));
+      menu.value = "CLOCK";
+      expect(got).toEqual(["CLOCK"]);
+      menu.value = "";
+      menu.dispatchEvent(new Event(ev));
+      expect(got).toEqual(["CLOCK"]);
+      menu.value = "PERIOD";
+      expect(got).toEqual(["CLOCK", "PERIOD"]);
+    });
+  }
+  it("does not insert twice when the select fires all three events", () => {
+    const menu = makeMenu(["valuechange", "change", "input"]);
+    const got: string[] = [];
+    keytext.bindInsertMenu(menu, (t) => got.push(t));
+    menu.value = "HOME_SCORE";
+    expect(got).toEqual(["HOME_SCORE"]);
+  });
+});
 
 const suffix = (uuid: string): string => uuid.replace(PREFIX, "");
 
@@ -245,9 +281,12 @@ describe("manifest.json", () => {
           expect(html, `${id}: details styled`).toMatch(/summary\s*\{[^}]*color:\s*#d8d8d8/);
           expect(html, `${id}: details text styled`).toMatch(/details\s*\{[^}]*color:\s*#969696/);
         }
-        const insert = readFileSync(new URL("ui/display.html", sdPlugin), "utf8");
-        expect(insert).toMatch(/<sdpi-select[^>]*id="insert"/);
-        expect(insert).not.toMatch(/<sdpi-select[^>]*id="insert"[^>]*setting=/);
+        for (const id of KEY_ACTIONS) {
+          const html = readFileSync(new URL(`ui/${id}.html`, sdPlugin), "utf8");
+          const tags = [...html.matchAll(/<sdpi-select\b[^>]*>/g)].map((m) => m[0]).filter((t) => /\bid="insert"/.test(t));
+          expect(tags, `${id}: insert menu`).toHaveLength(1);
+          expect(tags[0], `${id}: insert menu must not persist`).not.toMatch(/\bsetting\s*=/);
+        }
       });
 
       it("packages bin, ui, imgs, manifest and language files but not sources", () => {

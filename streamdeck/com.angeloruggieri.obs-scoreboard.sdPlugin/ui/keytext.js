@@ -52,8 +52,21 @@ function applyOp(root, op) {
   }
 }
 
+// sdpi-select keeps its <select> in a shadow root; which event it announces a choice with is not documented,
+// so react to all of them. The value is read and cleared first: the reset and any duplicate event see "" and do nothing.
+function bindInsertMenu(menu, onInsert) {
+  for (const ev of ["valuechange", "change", "input"]) {
+    menu.addEventListener(ev, () => {
+      const token = menu.value;
+      if (!token) return;
+      menu.value = "";
+      onInsert(token);
+    });
+  }
+}
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { TOKENS, MATCH_OPS, CLOCK_OPS, SAMPLE, render, applyOp };
+  module.exports = { bindInsertMenu, TOKENS, MATCH_OPS, CLOCK_OPS, SAMPLE, render, applyOp };
 }
 
 if (typeof document !== "undefined") {
@@ -119,14 +132,8 @@ if (typeof document !== "undefined") {
       }
       menu.addEventListener("mousedown", remember);
       menu.addEventListener("focus", remember);
-      // sdpi-select keeps its <select> in a shadow root and announces changes with "valuechange" on the host.
-      // It has no setting attribute, so the chosen token is never saved as a setting; the control is reset after use.
-      menu.addEventListener("valuechange", () => {
-        if (menu.value) {
-          insert(menu.value);
-          menu.value = "";
-        }
-      });
+      // No setting attribute: the chosen token is never saved as a setting.
+      bindInsertMenu(menu, insert);
     }
     const f = field();
     if (f) {
