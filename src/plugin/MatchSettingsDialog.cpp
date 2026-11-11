@@ -511,10 +511,6 @@ void MatchSettingsDialog::buildRemotePage(QWidget* page) {
 
     outer->addWidget(group);
 
-    auto* note = new QLabel(text("Settings.Remote.Note"), page);
-    note->setWordWrap(true);
-    dockstyle::setProp(note, dockstyle::kText, QStringLiteral("muted"));
-    outer->addWidget(note);
     outer->addStretch(1);
 
     const auto apply = [this]() {

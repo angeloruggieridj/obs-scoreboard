@@ -19,9 +19,11 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 - The Stream Deck score key always showed the home score, whichever team it was set to.
 - The Stream Deck shots and fouls keys showed nothing.
+- Stream Deck keys (and every vendor client) now follow the clock starting and stopping: the Clock key no longer stays green after a pause until another value changes.
 
 ### Changed
 
+- Settings > Remote no longer shows the note about the link and the missing encryption at the bottom of the page.
 - The 19 single-purpose Stream Deck actions are hidden from the action list but keep working, so existing profiles are not broken.
 
 ## [1.1.0] - 2026-10-21
