@@ -577,3 +577,19 @@ TEST_CASE("nextClockChangeAt: a countdown at exactly one minute already counts t
     run(e, cmd::ClockStart{});
     CHECK(e.nextClockChangeAt(0) == 100'000);
 }
+
+TEST_CASE("a match snapshotted while the clock runs restores with the clock stopped at the saved "
+          "value") {
+    MatchEngine e = engineFor("futsal");
+    run(e, cmd::AddStat{Team::Home, Stat::Score, 3});
+    run(e, cmd::ClockStart{});
+    e.advance(sec(75)); // running: the clock value is whatever the last advance left
+    const MatchSnapshot snap = e.snapshot();
+    MatchEngine back = MatchEngine::fromSnapshot(snap);
+    CHECK_FALSE(back.clock().running());
+    CHECK(back.clock().value() == e.clock().value());
+    CHECK(back.fields() == e.fields());
+    // Time passing after the restore does not move a stopped clock.
+    back.advance(sec(500));
+    CHECK(back.clock().value() == e.clock().value());
+}

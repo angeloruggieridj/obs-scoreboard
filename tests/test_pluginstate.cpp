@@ -273,3 +273,44 @@ TEST_CASE("the dock density defaults to compact and round-trips") {
     CHECK_FALSE(prefsFromJson("{\"version\": 3}")->comfortableDock);
     CHECK_FALSE(prefsFromJson("{\"version\": 3, \"comfortableDock\": 1}")->comfortableDock);
 }
+
+// --- Startup: new match or restore the previous one ----------------------------------------------
+
+TEST_CASE("startupAction restores only a valid match the previous session saved") {
+    for (bool saved : {false, true}) {
+        for (bool valid : {false, true}) {
+            CAPTURE(saved);
+            CAPTURE(valid);
+            // The default mode never restores.
+            CHECK(startupAction(StartupMode::NewMatch, saved, valid) == StartupAction::NewMatch);
+            const StartupAction expected =
+                saved && valid ? StartupAction::Restore : StartupAction::NewMatch;
+            CHECK(startupAction(StartupMode::RestorePrevious, saved, valid) == expected);
+        }
+    }
+}
+
+TEST_CASE("the startup mode defaults to a new match and round-trips through the prefs JSON") {
+    GlobalPrefs prefs;
+    CHECK(prefs.startupMode == StartupMode::NewMatch);
+    prefs.startupMode = StartupMode::RestorePrevious;
+    auto back = prefsFromJson(prefsToJson(prefs));
+    REQUIRE(back.has_value());
+    CHECK(back->startupMode == StartupMode::RestorePrevious);
+    prefs.startupMode = StartupMode::NewMatch;
+    back = prefsFromJson(prefsToJson(prefs));
+    REQUIRE(back.has_value());
+    CHECK(back->startupMode == StartupMode::NewMatch);
+}
+
+TEST_CASE("an old prefs file without the startup mode, or with a bad one, starts a new match") {
+    auto old = prefsFromJson("{\"version\": 3, \"lastSport\": \"futsal\"}");
+    REQUIRE(old.has_value());
+    CHECK(old->startupMode == StartupMode::NewMatch);
+    auto bad = prefsFromJson("{\"version\": 3, \"startupMode\": 7}");
+    REQUIRE(bad.has_value());
+    CHECK(bad->startupMode == StartupMode::NewMatch);
+    auto unknown = prefsFromJson("{\"version\": 3, \"startupMode\": \"whatever\"}");
+    REQUIRE(unknown.has_value());
+    CHECK(unknown->startupMode == StartupMode::NewMatch);
+}

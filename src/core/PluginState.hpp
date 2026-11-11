@@ -26,6 +26,19 @@ struct FieldBinding {
 // The border of the clock card as a progress bar of the period.
 enum class PeriodBarMode { Off, Remaining, Consumed };
 
+// What happens to the match when OBS starts.
+enum class StartupMode { NewMatch, RestorePrevious };
+enum class StartupAction { NewMatch, Restore };
+
+// Restores only when the user asked for it, the previous session actually saved a match, and that
+// file is a valid snapshot; anything else starts a new match (never a stale one).
+constexpr StartupAction startupAction(StartupMode mode, bool previousSessionSaved,
+                                      bool snapshotValid) {
+    return mode == StartupMode::RestorePrevious && previousSessionSaved && snapshotValid
+               ? StartupAction::Restore
+               : StartupAction::NewMatch;
+}
+
 struct GlobalPrefs {
     std::string lastSport = "futsal";
     // False until the user picked a sport (the first launch shows the picker). Version 1 files
@@ -60,6 +73,8 @@ struct GlobalPrefs {
     int remotePort = kDefaultRemotePort;
     std::string remoteViewKey;
     std::string remoteControlKey;
+    // New match (default) or the one the previous session left, with the clock stopped.
+    StartupMode startupMode = StartupMode::NewMatch;
 };
 
 constexpr int kBindingsJsonVersion = 1;
