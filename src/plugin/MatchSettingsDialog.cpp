@@ -250,12 +250,14 @@ void MatchSettingsDialog::buildTextsTab(QWidget* page) {
     form->addRow(text("Settings.PlayTime"), playTime_);
 
     form = addGroup(outer, text("Settings.Group.Labels"), page);
-    regulationLabels_ = makeLine(200, page);
-    regulationLabels_->setToolTip(text("Settings.LabelsHelp"));
-    form->addRow(text("Settings.RegulationLabels"), regulationLabels_);
-    overtimeLabels_ = makeLine(200, page);
-    overtimeLabels_->setToolTip(text("Settings.LabelsHelp"));
-    form->addRow(text("Settings.OvertimeLabels"), overtimeLabels_);
+    regulationSuffix_ = makeLine(80, page);
+    regulationSuffix_->setMaxLength(static_cast<int>(sb::kMaxPeriodSuffix));
+    regulationSuffix_->setToolTip(text("Settings.RegulationSuffixHelp"));
+    form->addRow(text("Settings.RegulationSuffix"), regulationSuffix_);
+    overtimeSuffix_ = makeLine(80, page);
+    overtimeSuffix_->setMaxLength(static_cast<int>(sb::kMaxPeriodSuffix));
+    overtimeSuffix_->setToolTip(text("Settings.OvertimeSuffixHelp"));
+    form->addRow(text("Settings.OvertimeSuffix"), overtimeSuffix_);
 
     form = addGroup(outer, text("Settings.Group.Penalties"), page);
     penaltyFormat_ = makeLine(260, page);
@@ -732,8 +734,8 @@ void MatchSettingsDialog::loadFrom(const sb::MatchSettings& s, bool keepNames) {
     minPlayers_->setValue(s.sport.minPlayers);
     scoreValues_->setText(QString::fromStdString(sb::formatScoreValues(s.sport.scoreValues)));
 
-    regulationLabels_->setText(QString::fromStdString(sb::formatLabelList(s.regulationLabels)));
-    overtimeLabels_->setText(QString::fromStdString(sb::formatLabelList(s.overtimeLabels)));
+    regulationSuffix_->setText(QString::fromStdString(s.regulationSuffix));
+    overtimeSuffix_->setText(QString::fromStdString(s.overtimeSuffix));
     twoDigit_->setChecked(s.twoDigitMinutes);
     tenths_->setChecked(s.tenthsInLastMinute);
     stoppage_->setCurrentIndex(stoppage_->findData(static_cast<int>(s.stoppage)));
@@ -825,8 +827,8 @@ bool MatchSettingsDialog::collect(Result& out, QString* problem) const {
         return false;
     }
     s.sport.scoreValues = *values;
-    s.regulationLabels = sb::parseLabelList(regulationLabels_->text().toStdString());
-    s.overtimeLabels = sb::parseLabelList(overtimeLabels_->text().toStdString());
+    s.regulationSuffix = sb::sanitizePeriodSuffix(regulationSuffix_->text().toStdString());
+    s.overtimeSuffix = sb::sanitizePeriodSuffix(overtimeSuffix_->text().toStdString());
     s.twoDigitMinutes = twoDigit_->isChecked();
     s.tenthsInLastMinute = tenths_->isChecked();
     if (stoppage_->isEnabled()) // a countdown or a sport without a length keeps the loaded mode

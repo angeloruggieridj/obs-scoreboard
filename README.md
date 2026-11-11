@@ -44,6 +44,7 @@ so every change shows on the next frame. Your font, colors and position stay you
 |---|---|
 | **Direct updates** | 28 values (clock, period, names, scores, shots, fouls, penalties, strength, play time…), one Text source each; written only when the text changes. Links survive renames, scene changes, restarts and scene collections. |
 | **Clock** | Tenths of a second, up or down; ±1 min / ±1 s arrows capped to the period; two-digit minutes; stoppage time. |
+| **Period names** | The period number plus a suffix you choose (*Match settings → Periods and time*): `T` shows 1T, 2T; a second suffix names the overtimes (`TS` shows 1TS, 2TS). |
 | **Sports** | 14 editable presets: ice hockey, basketball, soccer, futsal, American football, lacrosse, rugby union and sevens, field hockey, water polo, handball, rink hockey, floorball, generic. |
 | **Penalties** | Up to 8 per team, 2 running; compound (2+2); edit or cancel each one; strength text (`5-4`). |
 | **Dock** | Compact, no scrolling, follows the OBS theme; sport, links and settings in a footer; optional team colors, period-progress border and clock color; match autosaved and resumable. |
@@ -167,6 +168,7 @@ della sorgente tramite le API di OBS, così ogni cambio compare al fotogramma su
 |---|---|
 | **Aggiornamento diretto** | 28 valori (cronometro, periodo, nomi, punteggi, tiri, falli, penalità, inferiorità, tempo di gioco…), una sorgente Text ciascuno; scrittura solo se il testo cambia. I collegamenti reggono a rinomine, cambi scena, riavvii e collezioni di scene. |
 | **Cronometro** | Decimi di secondo, avanti o indietro; frecce ±1 min / ±1 s limitate al periodo; minuti a due cifre; recupero. |
+| **Nomi dei periodi** | Il numero del periodo più un suffisso a scelta (*Impostazioni partita → Periodi e tempo*): `T` mostra 1T, 2T; un secondo suffisso nomina i supplementari (`TS` mostra 1TS, 2TS). |
 | **Sport** | 14 preset modificabili: hockey su ghiaccio, basket, calcio, futsal, football americano, lacrosse, rugby a 15 e a 7, hockey su prato, pallanuoto, pallamano, hockey su pista, floorball, generico. |
 | **Penalità** | Fino a 8 per squadra, 2 in corso; composte (2+2); modifica o annulla ciascuna; testo di inferiorità (`5-4`). |
 | **Pannello** | Compatto, senza scorrimento, segue il tema di OBS; sport, collegamenti e impostazioni in un piè di pagina; colori di squadra, bordo di avanzamento e colore del cronometro facoltativi; partita salvata in automatico e riprendibile. |

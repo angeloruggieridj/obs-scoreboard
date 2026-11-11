@@ -146,8 +146,8 @@ private:
     QSpinBox* minPlayers_ = nullptr;
     QLineEdit* scoreValues_ = nullptr;
 
-    QLineEdit* regulationLabels_ = nullptr;
-    QLineEdit* overtimeLabels_ = nullptr;
+    QLineEdit* regulationSuffix_ = nullptr;
+    QLineEdit* overtimeSuffix_ = nullptr;
     QLineEdit* penaltyFormat_ = nullptr;
     QLineEdit* strengthEven_ = nullptr;
     QLineEdit* strengthUneven_ = nullptr;

@@ -23,6 +23,7 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- **Period labels are suffixes.** *Period suffix* and *Overtime suffix* (Match settings) are added after the period number: `T` shows 1T, 2T and `TS` shows 1TS, 2TS. An empty overtime suffix still shows OT, OT2. Label lists saved by earlier versions are converted to a suffix when every label is the number plus the same text (`1T, 2T` becomes `T`); otherwise the suffix is empty.
 - Settings > Remote no longer shows the note about the link and the missing encryption at the bottom of the page.
 - The 19 single-purpose Stream Deck actions are hidden from the action list but keep working, so existing profiles are not broken.
 
