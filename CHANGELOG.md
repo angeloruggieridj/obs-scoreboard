@@ -18,6 +18,7 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 
+- The remote web page now shows when OBS is not reachable (for example OBS was closed): a red banner appears at the top, the clock stops at the last known value instead of counting on, the page is dimmed and, with the control link, every button is disabled. Everything returns by itself when OBS answers again.
 - The Stream Deck score key always showed the home score, whichever team it was set to.
 - The Stream Deck shots and fouls keys showed nothing.
 - Stream Deck keys (and every vendor client) now follow the clock starting and stopping: the Clock key no longer stays green after a pause until another value changes.

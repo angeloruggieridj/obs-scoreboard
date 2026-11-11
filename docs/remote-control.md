@@ -191,6 +191,8 @@ must differ). A request without a valid key gets `401`; a view key that asks for
 | `GET /font` | view | the clock font of the dock (DSEG7 Classic Bold) |
 | `POST /api/<Name>` | control | the vendor response envelope; `<Name>` is any request of the table above except `GetState` and `GetFields` |
 
+If the page cannot reach OBS (OBS closed, network gone: the event stream fails and three polls in a row fail, about a second later), it shows a red banner "OBS is not reachable", freezes the clock at the last known value, dims the scoreboard and disables every control (no command is sent). It reconnects by itself, and as soon as a state arrives the banner goes away, the clock resyncs and the buttons return to what the match allows.
+
 The commands go through the same code as the dock and obs-websocket, so a rejection (`rejected`, `confirmation`) is the same
 envelope. On a phone the page can vibrate when a button is pressed (`navigator.vibrate` on Android; Safari on iPhone has no such call, so on iPhone every control is a label with a native switch laid over it: the finger lands on the switch, the system gives a haptic tick and the same tap runs the action. It is a trick Apple can change, so it is not guaranteed); the viewer switches it on or
 off in the footer of the page, and the choice stays in that browser. Requests are limited to 16 KB, a request connection lives at most 8 seconds (an event stream stays open until the browser leaves or a key or the access changes), and at most 32 are open at once.

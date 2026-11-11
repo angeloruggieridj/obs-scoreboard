@@ -844,6 +844,8 @@ void Run::checkWebRemote() {
               "the view page is wrong");
         const std::string controlPage = exchange("GET", "/?k=" + control, "");
         check(has(controlPage, "CONTROL=true"), "the control page is wrong");
+        check(has(controlPage, "id=\"lostbanner\"") && has(controlPage, "\"Web.LostBanner\":\""),
+              "the page lacks the OBS-unreachable banner or its text");
         const std::string state = exchange("GET", "/api/state?k=" + view, "");
         check(status(state) == "HTTP/1.1 200" && has(state, "\"result\":\"ok\"") &&
                   has(state, "\"control\":false"),
