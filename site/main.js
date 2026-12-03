@@ -85,7 +85,7 @@
     "rem.eyebrow": "Controllo remoto",
     "rem.title": "Comandalo dal telefono.",
     "rem.body": "Apri un link su un telefono nella stessa rete. Un link serve solo a guardare; l’altro comanda anche cronometro, punteggi e periodi.",
-    "rem.sd": "Plugin per Stream Deck, con tasti che mostrano il punteggio in diretta.",
+    "rem.sd": "Plugin per Stream Deck con tasti in tempo reale: disponibile ora, presto anche sul Marketplace di Elgato.",
     "rem.comp": "Modulo per Bitfocus Companion: azioni, feedback, variabili, preset.",
     "rem.ws": "Richieste ed eventi obs-websocket per i tuoi strumenti.",
     "dl.title": "Gratis. Open source. OBS 30 o successivo.",
@@ -97,7 +97,7 @@
     "dl.soon": "Prossimamente",
     "dl.for": "Scarica per",
     "dl.other": "Anche per",
-    "dl.sd": "Plugin facoltativo per Stream Deck 7.1 o successivo, con tasti in tempo reale. Richiede il server obs-websocket attivo in OBS.",
+    "dl.sd": "Disponibile ora per Stream Deck 7.1 o successivo, con tasti in tempo reale. Presto anche sul Marketplace di Elgato. Richiede il server obs-websocket attivo in OBS.",
     "dl.fine": "Il pacchetto macOS non è firmato: la prima volta, clic destro e scegli Apri. Ogni release include i checksum SHA-256 e un’attestazione di build.",
     "foot.license": "GPL-2.0-or-later. Non affiliato a OBS Project.",
     "foot.remote": "Documentazione controllo remoto",
@@ -171,7 +171,7 @@
     var NAMES = { win: "Windows", mac: "macOS", linux: "Linux" };
     var ASSET = { win: /-windows-x64-setup\.exe$/, mac: /-macos-universal\.pkg$/, linux: /\.deb$/, sd: /\.streamDeckPlugin$/ };
     var RELEASES = buttons[0].getAttribute("href");
-    var urls = {}, version = "";
+    var urls = {}, version = "", checked = false;
     var pkg = get && get.querySelector("[data-dl-pkg]");
     var others = get && get.querySelector("[data-dl-others]");
     var sdRow = document.querySelector(".sd-row");
@@ -185,10 +185,13 @@
         b.setAttribute("href", urls[os] || RELEASES);
       });
       if (pkg) put(pkg, t("dl." + os) + (version ? " · " + version : ""));
-      if (sdRow && urls.sd) {
-        sdRow.setAttribute("href", urls.sd);
-        sdRow.querySelector("[data-sd-soon]").hidden = true;
-        sdRow.querySelector("[data-sd-ready]").hidden = false;
+      if (sdRow) {
+        // "Coming soon" only when GitHub answered and the latest release has no plugin file;
+        // otherwise the row downloads it (or opens the release page if GitHub did not answer).
+        var missing = checked && !urls.sd;
+        if (missing) sdRow.removeAttribute("href"); else sdRow.setAttribute("href", urls.sd || RELEASES);
+        sdRow.querySelector("[data-sd-soon]").hidden = !missing;
+        sdRow.querySelector("[data-sd-ready]").hidden = missing;
       }
       if (!others) return;
       others.textContent = "";
@@ -212,6 +215,7 @@
       .then(function (rel) {
         if (!rel || !rel.assets) return;
         version = rel.tag_name || "";
+        checked = true;
         rel.assets.forEach(function (as) {
           Object.keys(ASSET).forEach(function (k) { if (!urls[k] && ASSET[k].test(as.name)) urls[k] = as.browser_download_url; });
         });
