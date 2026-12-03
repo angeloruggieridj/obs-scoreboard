@@ -467,6 +467,35 @@
     var phone = hub.querySelector(".phone-score");
     var score = 2, timer = null;
     function setAll(n) { shown.forEach(function (e) { put(e, String(n)); }); }
+
+    // Draw the wires in real pixels so the dash of the pulse is not stretched by a distorted
+    // viewBox. Wide screens: from the phone's middle to the middle of each surface, left to
+    // right. Narrow screens (--wires: down): from the phone's bottom to each surface below.
+    var svg = hub.querySelector(".wires");
+    var targets = hub.querySelectorAll(".node > :last-child");
+    function layoutWires() {
+      var box = svg.getBoundingClientRect();
+      if (!box.width || !box.height) return;
+      var w = Math.round(box.width), h = Math.round(box.height);
+      var down = getComputedStyle(hub).getPropertyValue("--wires").trim() === "down";
+      svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+      var ds = Array.prototype.map.call(targets, function (el) {
+        var r = el.getBoundingClientRect();
+        if (down) {
+          var x0 = w / 2, x = Math.round(r.left + r.width / 2 - box.left);
+          return "M" + x0 + ",0 C" + x0 + "," + h / 2 + " " + x + "," + h / 2 + " " + x + "," + h;
+        }
+        var y0 = h / 2, y = Math.round(r.top + r.height / 2 - box.top);
+        return "M0," + y0 + " C" + w / 2 + "," + y0 + " " + w / 2 + "," + y + " " + w + "," + y;
+      });
+      ["wire-base", "wire-pulse"].forEach(function (cls) {
+        svg.querySelectorAll("." + cls + " path").forEach(function (p, i) { if (ds[i]) p.setAttribute("d", ds[i]); });
+      });
+    }
+    layoutWires();
+    if ("ResizeObserver" in window) new ResizeObserver(layoutWires).observe(hub);
+    else window.addEventListener("resize", layoutWires);
+    window.addEventListener("load", layoutWires); // the phone image sets the height once loaded
     if (REDUCE) return;
     function fire() {
       score = score >= 6 ? 2 : score + 1;

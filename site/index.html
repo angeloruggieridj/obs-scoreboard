@@ -218,18 +218,19 @@
           <span class="phone-score" data-s aria-hidden="true">2</span>
           <span class="tap" aria-hidden="true"></span>
         </div>
-        <svg class="wires" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true">
-          <g class="wire-base">
-            <path d="M0,150 C50,150 50,50 100,50"/>
-            <path d="M0,150 L100,150"/>
-            <path d="M0,150 C50,150 50,250 100,250"/>
-          </g>
-          <g class="wire-pulse">
-            <path d="M0,150 C50,150 50,50 100,50"/>
-            <path d="M0,150 L100,150"/>
-            <path d="M0,150 C50,150 50,250 100,250"/>
-          </g>
-        </svg>
+        <div class="wires-box" aria-hidden="true"><svg class="wires" viewBox="0 0 100 300" aria-hidden="true">
+            <g class="wire-base">
+              <path d="M0,150 C50,150 50,50 100,50"/>
+              <path d="M0,150 L100,150"/>
+              <path d="M0,150 C50,150 50,250 100,250"/>
+            </g>
+            <g class="wire-pulse">
+              <path pathLength="100" d="M0,150 C50,150 50,50 100,50"/>
+              <path pathLength="100" d="M0,150 L100,150"/>
+              <path pathLength="100" d="M0,150 C50,150 50,250 100,250"/>
+            </g>
+          </svg>
+        </div>
         <div class="hub-nodes" aria-hidden="true">
           <div class="node">
             <span class="node-label">OBS</span>
