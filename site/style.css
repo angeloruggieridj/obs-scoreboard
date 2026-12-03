@@ -542,13 +542,25 @@ body::after {
   .sd-row { grid-template-columns: auto 1fr; }
   .sd-go { grid-column: 2; }
   .controls .run { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
-  .hub { grid-template-columns: 1fr; gap: 28px; justify-items: center; }
-  .hub-phone { max-width: 240px; }
-  .wires-box { display: none; }
-  .hub-nodes { grid-template-columns: repeat(3, auto); gap: 14px; }
+  /* Phone on top, wires fan out downwards to the three surfaces in a row */
+  .hub { --wires: down; grid-template-columns: 1fr; gap: 0; justify-items: center; }
+  .hub-phone { max-width: 240px; justify-self: center; }
+  .wires-box { justify-self: stretch; height: 72px; margin: 6px 0 10px; }
+  .hub-nodes { grid-template-columns: repeat(3, auto); gap: 14px; padding-left: 0; align-items: start; }
+  .node-label { white-space: nowrap; font-size: 11px; }
+  .hub-nodes { gap: 10px; }
+  .mini-bug { font-size: 12px; }
+  .mini-bug > * { padding: 6px 6px; }
+  .mini-bug b { min-width: 1.6em; }
+  .node { align-items: center; }
   .key:not(.key-score), .comp-dim { display: none; }
   .bug { font-size: 14px; }
   .field { border-radius: 16px; }
+}
+
+@media (max-width: 350px) {
+  .hub-nodes { gap: 8px; }
+  .node-label { white-space: normal; text-align: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
