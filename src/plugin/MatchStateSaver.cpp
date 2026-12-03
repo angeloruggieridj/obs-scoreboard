@@ -34,6 +34,11 @@ void MatchStateSaver::arm() {
     armed_ = true;
 }
 
+void MatchStateSaver::armAndSave() {
+    arm();
+    markDirty();
+}
+
 void MatchStateSaver::markDirty() {
     if (!armed_) return;
     dirty_ = true;

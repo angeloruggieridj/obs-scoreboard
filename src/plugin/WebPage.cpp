@@ -10,7 +10,7 @@
 
 namespace {
 
-constexpr const char* kStyle = R"HTML(<!doctype html>
+constexpr char kStyle[] = R"HTML(<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex"><title>ScoreBoard</title>
@@ -86,7 +86,12 @@ border-radius:4px;padding:2px 2px 5px 8px;margin-top:4px;font-weight:700;overflo
 .hb{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .hb>input{position:absolute;left:0;top:0;width:100%;height:100%;margin:0;opacity:.011;border-radius:0;-webkit-appearance:none}
 .hb .bc{display:inline-flex;align-items:center;justify-content:center;gap:6px;pointer-events:none}
+.lostbanner{position:sticky;top:0;z-index:10;background:var(--stop);color:#fff;font-weight:700;text-align:center;
+border-radius:6px;padding:10px 12px;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+body.gone main>:not(#lostbanner):not(.foot){opacity:.4;filter:grayscale(1)}
+body.gone .bt:not(#vib){cursor:not-allowed}
 </style></head><body><main>
+<div id="lostbanner" class="lostbanner" role="alert" hidden></div>
 <section class="clockcard" id="card">
  <svg class="prog" id="prog" aria-hidden="true"><path id="bar" fill="none" stroke-width="3"></path></svg>
  <div class="cl">
@@ -115,7 +120,7 @@ border-radius:4px;padding:2px 2px 5px 8px;margin-top:4px;font-weight:700;overflo
 </main>
 )HTML";
 
-constexpr const char* kScript = R"HTML(<script>
+constexpr char kScriptA[] = R"HTML(<script>
 "use strict";
 var CONTROL=__CONTROL__, T=__I18N__, KEY=new URLSearchParams(location.search).get("k")||"";
 var $=function(id){return document.getElementById(id)}, t=function(k){return T[k]||k};
@@ -126,7 +131,7 @@ var ICON={
  prev:'<svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  next:'<svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  cross:'<svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'};
-var last={}, lost=0, msgTimer=0, timer=0, vibOn=false, canVib=("vibrate" in navigator);
+var last={}, lost=0, gone=false, msgTimer=0, timer=0, vibOn=false, canVib=("vibrate" in navigator);
 /* iOS has no vibrate(), and since iOS 26.5 a script can no longer toggle a native switch to get its haptic tick.
    What still works is a real touch on the switch itself, so on iOS every control is a label with a native switch
    laid over it: the finger lands on the switch (the system gives the tick) and the same tap runs the action. */
@@ -159,9 +164,13 @@ function buzz(p){
   try{navigator.vibrate(p)}catch(e){}}
 function say(text){$("msg").textContent=text||"";clearTimeout(msgTimer);if(text)msgTimer=setTimeout(function(){say("")},4000)}
 function api(path,body){
-  return fetch(path+"?k="+encodeURIComponent(KEY),body===undefined?{cache:"no-store"}:
-    {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json()})}
+  var opt=body===undefined?{cache:"no-store"}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)};
+  var ab=0;
+  if(body===undefined&&window.AbortController){var ac=new AbortController();opt.signal=ac.signal;ab=setTimeout(function(){ac.abort()},2500)}  /* a silent host must count as lost too */
+  var done=function(){clearTimeout(ab)};
+  return fetch(path+"?k="+encodeURIComponent(KEY),opt).then(function(r){done();return r.json()},function(e){done();throw e})}
 function send(name,args){
+  if(gone)return Promise.resolve();
   buzz(12);
   return api("/api/"+name,args||{}).then(function(r){
     if(r.result==="confirmation"){
@@ -228,7 +237,10 @@ function paintTeam(side,s){
       var m=el("i");m.style.width=(p.queued?100:p.percent)+"%";row.appendChild(m);T0.penList.appendChild(row)})}
   else rows.forEach(function(p,i){var m=T0.penList.children[i]&&T0.penList.children[i].lastChild;if(m)m.style.width=(p.queued?100:p.percent)+"%"})}
 
-/* ---- the border of the clock card as the progress of the period ---- */
+)HTML";
+
+constexpr char kScriptB[] =
+    R"HTML(/* ---- the border of the clock card as the progress of the period ---- */
 function paintBar(K){
   var card=$("card"),w=card.clientWidth,h=card.clientHeight,r=6,d=3;
   var svg=$("prog"),bar=$("bar");
@@ -269,12 +281,26 @@ function takeModel(m,fallback){
   else m.at=performance.now();
   model=m;shownClock=""}
 function paintClock(){
-  if(!model)return;
+  if(!model||gone)return;
   var text=model.running?fmtClock(clockNow()):last.clock;
   if(text===shownClock)return;
   var before=shownClock.length;shownClock=text;$("clk").textContent=text;
   if(text.length!==before)fitClock()}
 function frame(){paintClock();requestAnimationFrame(frame)}
+function syncButtons(s){
+  $("reset").disabled=$("prev").disabled=$("next").disabled=s.clockRunning||gone}
+/* OBS is not reachable: the clock stops where it is, the page is dimmed, the banner shows and no control can be used.
+   When a state arrives again everything returns and the buttons follow what render() decides. */
+function setGone(v){
+  if(v===gone)return;
+  if(v)paintClock();            /* the last value known, then no more ticking */
+  gone=v;
+  document.body.classList.toggle("gone",v);$("lostbanner").hidden=!v;
+  if(CONTROL){
+    Array.prototype.forEach.call(document.querySelectorAll(".bt"),function(b){if(b.id!=="vib")b.disabled=v});
+    ["home","away"].forEach(function(side){if(TEAM[side])TEAM[side].name.readOnly=v});
+    if(!v&&last.look)syncButtons(last)}
+  if(!v)model=null}
 function render(s){
   last=s;
   var K=s.look,L=s.layout;
@@ -290,30 +316,39 @@ function render(s){
     var tg=$("toggle");tg.classList.toggle("stop",s.clockRunning);tg.classList.toggle("go",!s.clockRunning);
     var label=s.clockRunning?t("Dock.Stop"):t("Dock.Start");
     if(tg.dataset.l!==label+s.clockRunning){tg.dataset.l=label+s.clockRunning;setContent(tg,(s.clockRunning?ICON.pause:ICON.play)+label)}
-    $("reset").disabled=s.clockRunning;
-    $("prev").disabled=$("next").disabled=s.clockRunning}
+    syncButtons(s)}
   paintTeam("home",s);paintTeam("away",s);paintBar(K)}
 
 function badge(){var b=$("badge");
+  setGone(lost>2);
   b.className="badge"+(lost>2?" lost":(CONTROL?" live":""));
   b.textContent=lost>2?t("Web.Lost"):(CONTROL?t("Web.Control"):t("Web.ViewOnly"))}
 var stream=null, live=false;
+var busy=false;
 function poll(){
   clearTimeout(timer);
-  api("/api/state").then(function(r){lost=0;if(r.state)render(r.state);badge()})
-   .catch(function(){lost++;badge()})
-   .then(function(){timer=setTimeout(poll,live?3000:350)})}
+  if(busy)return;
+  busy=true;
+  api("/api/state").then(function(r){
+    if(r.state){lost=0;setGone(false);render(r.state)}else lost++;   /* an answer without a state is not a recovery */
+    badge()})
+   .catch(function(e){
+    /* a slow poll while the stream is healthy is OBS being busy, not OBS being gone */
+    try{if(!(live&&e&&e.name==="AbortError"))lost++;badge()}catch(x){}})
+   .catch(function(){})
+   .then(function(){busy=false;timer=setTimeout(poll,live?3000:350)})}
 function openStream(){
   if(!window.EventSource)return;
   stream=new EventSource("/api/events?k="+encodeURIComponent(KEY));
-  stream.onmessage=function(e){try{var r=JSON.parse(e.data);if(r.state){lost=0;live=true;render(r.state);badge()}}catch(x){}};
-  stream.onerror=function(){live=false}}
+  stream.onmessage=function(e){try{var r=JSON.parse(e.data);if(r.state){lost=0;live=true;setGone(false);render(r.state);badge()}}catch(x){}};
+  stream.onerror=function(){live=false;poll()}}   /* do not wait for the 3 s safety poll: check at once, then every 350 ms */
 
 /* ---- start ---- */
 var face=document.createElement("style");
 face.textContent='@font-face{font-family:DSEG7;src:url("/font?k='+encodeURIComponent(KEY)+'") format("truetype")}';
 document.head.appendChild(face);
 Array.prototype.forEach.call(document.querySelectorAll(".ctl"),function(e){e.hidden=!CONTROL});
+$("lostbanner").textContent=t("Web.LostBanner");
 $("reset").innerHTML=ICON.reset+t("Dock.Reset");
 $("prev").innerHTML=ICON.prev;$("next").innerHTML=ICON.next;
 if(CONTROL)Array.prototype.forEach.call(document.querySelectorAll("[data-c]"),function(b){
@@ -330,10 +365,15 @@ document.title="ScoreBoard";badge();openStream();poll();requestAnimationFrame(fr
 </script></body></html>
 )HTML";
 
+// One MSVC string literal may not pass about 16380 bytes: keep every piece well under, split before
+// it grows.
+static_assert(sizeof(kStyle) < 15000 && sizeof(kScriptA) < 15000 && sizeof(kScriptB) < 15000,
+              "a page literal is near the MSVC limit: split it");
+
 } // namespace
 
 std::string webPageHtml(bool canControl, const std::string& i18nJson) {
-    std::string page = std::string(kStyle) + kScript;
+    std::string page = std::string(kStyle) + kScriptA + kScriptB;
     const auto replace = [&page](const std::string& token, const std::string& value) {
         const std::size_t at = page.find(token);
         if (at != std::string::npos) page.replace(at, token.size(), value);

@@ -39,8 +39,8 @@ bool sameLive(const MatchSettings& a, const MatchSettings& b) {
            a.twoDigitMinutes == b.twoDigitMinutes && a.tenthsInLastMinute == b.tenthsInLastMinute &&
            a.stoppage == b.stoppage && a.penaltyLabelFormat == b.penaltyLabelFormat &&
            a.strength.even == b.strength.even && a.strength.uneven == b.strength.uneven &&
-           a.playTimeFormat == b.playTimeFormat && a.regulationLabels == b.regulationLabels &&
-           a.overtimeLabels == b.overtimeLabels;
+           a.playTimeFormat == b.playTimeFormat && a.regulationSuffix == b.regulationSuffix &&
+           a.overtimeSuffix == b.overtimeSuffix;
 }
 
 } // namespace

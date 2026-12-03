@@ -6,7 +6,7 @@
   "license": "GPL-2.0-or-later",
   "scripts": {
     "build": "rollup -c",
-    "test": "vitest run",
+    "test": "vitest run && node --test \"scripts/*.test.mjs\"",
     "pack": "streamdeck pack com.angeloruggieri.obs-scoreboard.sdPlugin --no-update-check -f"
   },
   "dependencies": {

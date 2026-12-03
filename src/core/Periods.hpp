@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #pragma once
 
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -15,9 +16,20 @@ struct PeriodConfig {
     Tenths overtimeDuration = 0;
     // Count-up sports whose shown time continues across periods (2nd half 45:00 -> 90:00).
     bool continuousDisplay = false;
-    std::vector<std::string> regulationLabels; // empty entries fall back to "1", "2", ...
-    std::vector<std::string> overtimeLabels;   // fall back to "OT", "OT2", ...
+    std::string regulationSuffix; // "T" shows 1T, 2T; empty shows 1, 2
+    std::string overtimeSuffix;   // "TS" shows 1TS, 2TS; empty shows OT, OT2, ...
 };
+
+// Longest period suffix, in characters (UTF-8 code points).
+constexpr std::size_t kMaxPeriodSuffix = 8;
+
+// Trims spaces/tabs at both ends and cuts the text to kMaxPeriodSuffix characters.
+std::string sanitizePeriodSuffix(const std::string& text);
+
+// Converts a label list saved by 1.0/1.1 to a suffix: the common text that follows the number in
+// every non-empty entry ("1T","2T" -> "T"), or empty when the entries do not share one. For
+// overtime the entries are numbered from 1 as well, so the same rule applies to both lists.
+std::string suffixFromLegacyLabels(const std::vector<std::string>& labels);
 
 // Which period is being played. Index is 1-based across regulation and overtime.
 class Periods {

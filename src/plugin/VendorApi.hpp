@@ -42,6 +42,7 @@ private:
     QString handleRequestUi(const QString& type, const QString& requestJson);
     void onFieldsChanged(const sb::FieldValues& fields);
     void onCommandApplied();
+    void onRunningChanged();
     void onMatchReplaced();
     void publishNewEvents();
     void publishScoreChanges(const sb::FieldValues& current);

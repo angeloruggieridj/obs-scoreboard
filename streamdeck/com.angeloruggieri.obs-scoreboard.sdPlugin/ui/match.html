@@ -1,0 +1,108 @@
+<!doctype html>
+<html>
+  <head lang="en">
+    <title>obs-scoreboard — Match</title>
+    <meta charset="utf-8" />
+    <style>
+      [hidden] { display: none !important; }
+      /* Connection group: sdpi-components has no collapsible; same palette as the sdpi controls (dark inspector). */
+      details { color: #969696; font-family: "Segoe UI", Arial, Roboto, Helvetica, sans-serif; font-size: 9pt; margin: 10px 0; }
+      summary { color: #d8d8d8; cursor: pointer; padding: 4px 8px; font-weight: 600; }
+    </style>
+    <script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+    <script src="keytext.js"></script>
+  </head>
+  <body>
+    <sdpi-item label="Note"><div>Keys stay blank until OBS is connected. Open Connection below.</div></sdpi-item>
+    <sdpi-item label="Operation">
+      <sdpi-select setting="op" default="period-next">
+        <option value="period-next">Next period</option>
+        <option value="period-prev">Previous period</option>
+        <option value="penalty-add">Add penalty</option>
+        <option value="penalty-edit">Edit penalty</option>
+        <option value="penalty-cancel">Cancel penalty</option>
+        <option value="penalty-cancel-active">Cancel running penalty</option>
+        <option value="stoppage-set">Set stoppage</option>
+        <option value="stoppage-add">Add stoppage</option>
+        <option value="set-team-name">Set team name</option>
+        <option value="end-match">End match (press twice)</option>
+        <option value="new-match">New match</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Sport" data-ops="new-match">
+      <sdpi-select setting="sport" default="ice_hockey">
+        <option value="ice_hockey">Ice hockey</option>
+        <option value="basketball">Basketball</option>
+        <option value="soccer">Soccer</option>
+        <option value="futsal">Futsal</option>
+        <option value="american_football">American football</option>
+        <option value="lacrosse">Lacrosse</option>
+        <option value="rugby_union">Rugby union</option>
+        <option value="rugby_sevens">Rugby sevens</option>
+        <option value="field_hockey">Field hockey</option>
+        <option value="water_polo">Water polo</option>
+        <option value="handball">Handball</option>
+        <option value="rink_hockey">Rink hockey</option>
+        <option value="floorball">Floorball</option>
+        <option value="generic">Generic</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Confirmed" data-ops="period-next period-prev new-match">
+      <sdpi-checkbox setting="confirmed" default="false"></sdpi-checkbox>
+    </sdpi-item>
+    <sdpi-item label="Team" data-ops="penalty-add penalty-cancel-active set-team-name">
+      <sdpi-select setting="team" default="home">
+        <option value="home">Home</option>
+        <option value="away">Away</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Player" data-ops="penalty-add">
+      <sdpi-textfield setting="player" default=""></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Option" data-ops="penalty-add">
+      <sdpi-select setting="option" default="2">
+        <option value="2">2:00</option>
+        <option value="5">5:00</option>
+        <option value="10">10:00</option>
+        <option value="2+2">2:00 + 2:00</option>
+        <option value="2+5">2:00 + 5:00</option>
+        <option value="2+10">2:00 + 10:00</option>
+      </sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Penalty id" data-ops="penalty-edit penalty-cancel">
+      <sdpi-textfield setting="id" type="number" default="0"></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Tenths of a second" data-ops="penalty-edit">
+      <sdpi-textfield setting="tenths" type="number" default="0"></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Slot" data-ops="penalty-cancel-active">
+      <sdpi-textfield setting="slot" type="number" default="0"></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Minutes" data-ops="stoppage-set stoppage-add">
+      <sdpi-textfield setting="minutes" type="number" default="0"></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Name" data-ops="set-team-name">
+      <sdpi-textfield setting="name" default=""></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Text">
+      <sdpi-textfield setting="text" default=""></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Insert value">
+      <sdpi-select id="insert"><option value="">Choose a value…</option></sdpi-select>
+    </sdpi-item>
+    <sdpi-item label="Preview"><div id="preview"></div></sdpi-item>
+    <sdpi-item label="Caption">
+      <sdpi-textfield setting="caption" default=""></sdpi-textfield>
+    </sdpi-item>
+    <sdpi-item label="Running color"><sdpi-color setting="runColor"></sdpi-color></sdpi-item>
+    <sdpi-item label="Stopped color"><sdpi-color setting="stopColor"></sdpi-color></sdpi-item>
+    <sdpi-item label="Text color"><sdpi-color setting="textColor"></sdpi-color></sdpi-item>
+    <!-- Same global settings as ui/connection.html (the plugin reads host/port/password from them). -->
+    <details open>
+      <summary>Connection</summary>
+      <sdpi-item label="Host"><sdpi-textfield setting="host" global default="127.0.0.1"></sdpi-textfield></sdpi-item>
+      <sdpi-item label="Port"><sdpi-textfield setting="port" global default="4455"></sdpi-textfield></sdpi-item>
+      <sdpi-item label="Password"><sdpi-password setting="password" global default=""></sdpi-password></sdpi-item>
+    </details>
+  </body>
+</html>

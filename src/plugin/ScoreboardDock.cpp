@@ -595,6 +595,7 @@ bool ScoreboardDock::applyDialogResult(const MatchSettingsDialog::Result& r) {
         settings_->setClockColor(r.clockColor);
         settings_->setComfortableDock(r.comfortableDock);
         settings_->setUpdateCheck(r.updateCheck);
+        settings_->setStartupMode(r.startupMode);
         dockstyle::setDensity(r.comfortableDock ? dockstyle::Density::Comfortable
                                                 : dockstyle::Density::Compact);
         settings_->setFileOutput(r.fileOutputEnabled, r.fileOutputDir);

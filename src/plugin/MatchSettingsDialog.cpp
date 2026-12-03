@@ -250,12 +250,14 @@ void MatchSettingsDialog::buildTextsTab(QWidget* page) {
     form->addRow(text("Settings.PlayTime"), playTime_);
 
     form = addGroup(outer, text("Settings.Group.Labels"), page);
-    regulationLabels_ = makeLine(200, page);
-    regulationLabels_->setToolTip(text("Settings.LabelsHelp"));
-    form->addRow(text("Settings.RegulationLabels"), regulationLabels_);
-    overtimeLabels_ = makeLine(200, page);
-    overtimeLabels_->setToolTip(text("Settings.LabelsHelp"));
-    form->addRow(text("Settings.OvertimeLabels"), overtimeLabels_);
+    regulationSuffix_ = makeLine(80, page);
+    regulationSuffix_->setMaxLength(static_cast<int>(sb::kMaxPeriodSuffix));
+    regulationSuffix_->setToolTip(text("Settings.RegulationSuffixHelp"));
+    form->addRow(text("Settings.RegulationSuffix"), regulationSuffix_);
+    overtimeSuffix_ = makeLine(80, page);
+    overtimeSuffix_->setMaxLength(static_cast<int>(sb::kMaxPeriodSuffix));
+    overtimeSuffix_->setToolTip(text("Settings.OvertimeSuffixHelp"));
+    form->addRow(text("Settings.OvertimeSuffix"), overtimeSuffix_);
 
     form = addGroup(outer, text("Settings.Group.Penalties"), page);
     penaltyFormat_ = makeLine(260, page);
@@ -511,10 +513,6 @@ void MatchSettingsDialog::buildRemotePage(QWidget* page) {
 
     outer->addWidget(group);
 
-    auto* note = new QLabel(text("Settings.Remote.Note"), page);
-    note->setWordWrap(true);
-    dockstyle::setProp(note, dockstyle::kText, QStringLiteral("muted"));
-    outer->addWidget(note);
     outer->addStretch(1);
 
     const auto apply = [this]() {
@@ -612,6 +610,23 @@ void MatchSettingsDialog::buildActionsPage(QWidget* page) {
         ++row;
     }
     outer->addWidget(group);
+
+    // What OBS does with the match at its next start; applied with the rest of the preferences.
+    auto* startup = new QGroupBox(text("Settings.Group.Startup"), page);
+    auto* startupForm = makeForm(startup);
+    startupMode_ = new QComboBox(startup);
+    startupMode_->addItem(text("Settings.Startup.New"),
+                          static_cast<int>(sb::StartupMode::NewMatch));
+    startupMode_->addItem(text("Settings.Startup.Restore"),
+                          static_cast<int>(sb::StartupMode::RestorePrevious));
+    startupMode_->setCurrentIndex(
+        std::max(0, startupMode_->findData(static_cast<int>(prefs_.startupMode))));
+    startupForm->addRow(text("Settings.Startup"), startupMode_);
+    auto* startupHelp = new QLabel(text("Settings.Startup.Help"), startup);
+    startupHelp->setWordWrap(true);
+    dockstyle::setProp(startupHelp, dockstyle::kText, QStringLiteral("muted"));
+    startupForm->addRow(startupHelp);
+    outer->addWidget(startup);
     outer->addStretch(1);
 }
 
@@ -736,8 +751,8 @@ void MatchSettingsDialog::loadFrom(const sb::MatchSettings& s, bool keepNames) {
     minPlayers_->setValue(s.sport.minPlayers);
     scoreValues_->setText(QString::fromStdString(sb::formatScoreValues(s.sport.scoreValues)));
 
-    regulationLabels_->setText(QString::fromStdString(sb::formatLabelList(s.regulationLabels)));
-    overtimeLabels_->setText(QString::fromStdString(sb::formatLabelList(s.overtimeLabels)));
+    regulationSuffix_->setText(QString::fromStdString(s.regulationSuffix));
+    overtimeSuffix_->setText(QString::fromStdString(s.overtimeSuffix));
     twoDigit_->setChecked(s.twoDigitMinutes);
     tenths_->setChecked(s.tenthsInLastMinute);
     stoppage_->setCurrentIndex(stoppage_->findData(static_cast<int>(s.stoppage)));
@@ -829,8 +844,8 @@ bool MatchSettingsDialog::collect(Result& out, QString* problem) const {
         return false;
     }
     s.sport.scoreValues = *values;
-    s.regulationLabels = sb::parseLabelList(regulationLabels_->text().toStdString());
-    s.overtimeLabels = sb::parseLabelList(overtimeLabels_->text().toStdString());
+    s.regulationSuffix = sb::sanitizePeriodSuffix(regulationSuffix_->text().toStdString());
+    s.overtimeSuffix = sb::sanitizePeriodSuffix(overtimeSuffix_->text().toStdString());
     s.twoDigitMinutes = twoDigit_->isChecked();
     s.tenthsInLastMinute = tenths_->isChecked();
     if (stoppage_->isEnabled()) // a countdown or a sport without a length keeps the loaded mode
@@ -851,6 +866,7 @@ bool MatchSettingsDialog::collect(Result& out, QString* problem) const {
     out.foulColor = foulColor_;
     out.comfortableDock = density_ && density_->currentData().toInt() == 1;
     out.updateCheck = updateAtStart_->isChecked();
+    out.startupMode = static_cast<sb::StartupMode>(startupMode_->currentData().toInt());
     out.homeColor = homeColor_;
     out.awayColor = awayColor_;
     out.periodBar = static_cast<sb::PeriodBarMode>(periodBar_->currentData().toInt());

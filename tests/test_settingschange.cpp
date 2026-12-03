@@ -48,9 +48,8 @@ TEST_CASE("texts, formats, labels, names and the stoppage mode are live changes"
     CHECK(liveChange([](MatchSettings& s) {
               s.playTimeFormat = TimeFormat::HoursMinutesSeconds;
           }) == SettingsChange::Live);
-    CHECK(liveChange([](MatchSettings& s) { s.regulationLabels = {"1T", "2T"}; }) ==
-          SettingsChange::Live);
-    CHECK(liveChange([](MatchSettings& s) { s.overtimeLabels = {"1TS"}; }) == SettingsChange::Live);
+    CHECK(liveChange([](MatchSettings& s) { s.regulationSuffix = "T"; }) == SettingsChange::Live);
+    CHECK(liveChange([](MatchSettings& s) { s.overtimeSuffix = "TS"; }) == SettingsChange::Live);
 }
 
 TEST_CASE("sport structure changes replace the match, or ask once it has started") {
@@ -146,7 +145,7 @@ TEST_CASE("withSettings keeps the match and applies the new texts") {
 
     MatchSettings next = e.settings();
     next.penaltyLabelFormat = "#{player} {time}";
-    next.regulationLabels = {"1P", "2P", "3P"};
+    next.regulationSuffix = "P";
     next.twoDigitMinutes = false;
     const MatchEngine r = withSettings(e.snapshot(), next);
 

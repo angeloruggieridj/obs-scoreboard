@@ -65,6 +65,7 @@ public:
         std::string fileOutputDir;
         bool comfortableDock = false;
         bool updateCheck = true;
+        sb::StartupMode startupMode = sb::StartupMode::NewMatch;
         std::string homeColor; // "#RRGGBB" or empty = the side's default
         std::string awayColor;
         sb::PeriodBarMode periodBar = sb::PeriodBarMode::Remaining;
@@ -146,8 +147,8 @@ private:
     QSpinBox* minPlayers_ = nullptr;
     QLineEdit* scoreValues_ = nullptr;
 
-    QLineEdit* regulationLabels_ = nullptr;
-    QLineEdit* overtimeLabels_ = nullptr;
+    QLineEdit* regulationSuffix_ = nullptr;
+    QLineEdit* overtimeSuffix_ = nullptr;
     QLineEdit* penaltyFormat_ = nullptr;
     QLineEdit* strengthEven_ = nullptr;
     QLineEdit* strengthUneven_ = nullptr;
@@ -161,6 +162,7 @@ private:
     std::string scoreColor_;
     std::string foulColor_;
     QComboBox* density_ = nullptr;
+    QComboBox* startupMode_ = nullptr;
     std::string homeColor_;
     std::string awayColor_;
     std::string barColor_;

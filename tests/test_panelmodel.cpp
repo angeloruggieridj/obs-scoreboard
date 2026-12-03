@@ -40,16 +40,6 @@ TEST_CASE("score button lists") {
     CHECK(parseScoreValues("1,2,3,4,5,6,7,8").has_value()); // exactly 8 is fine
 }
 
-TEST_CASE("label lists keep empty entries") {
-    CHECK(parseLabelList("1T, 2T") == std::vector<std::string>{"1T", "2T"});
-    CHECK(parseLabelList("a,,b") == std::vector<std::string>{"a", "", "b"});
-    CHECK(parseLabelList("  ").empty());
-    CHECK(parseLabelList("").empty());
-    CHECK(parseLabelList(" 1T ") == std::vector<std::string>{"1T"});
-    CHECK(formatLabelList({"1T", "2T"}) == "1T, 2T");
-    CHECK(formatLabelList({}) == "");
-}
-
 TEST_CASE("penalty rows: running first, queued last, phase 2 shown") {
     PenaltyBox box;
     REQUIRE(box.add(1, "24", {{minutes(2), true}}));

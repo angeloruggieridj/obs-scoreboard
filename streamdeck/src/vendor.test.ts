@@ -147,6 +147,32 @@ describe("ObsVendorClient", () => {
     expect(socket.connectCalls).toBe(3); // exactly one reconnect from the new loop
   });
 
+  it("drops the snapshot and reports false on ConnectionClosed, refills on reconnect", async () => {
+    vi.useFakeTimers();
+    const socket = new FakeSocket();
+    socket.responses["GetFields"] = { result: "ok", fields: { clock: "20:00" } };
+    socket.responses["GetState"] = { result: "ok", state: { protocol: 1, clockRunning: true } };
+    const vendor = new ObsVendorClient(() => asSocket(socket));
+    const status = vi.fn();
+    vendor.onStatus(status);
+    await vendor.connect(config);
+    expect(vendor.getField("clock")).toBe("20:00");
+
+    socket.failConnect = true; // keep the reconnect attempts failing while we look
+    socket.emit("ConnectionClosed");
+    expect(vendor.getField("clock")).toBeUndefined();
+    expect(vendor.getFields()).toBeUndefined();
+    expect(vendor.getState()).toBeUndefined();
+    expect(status).toHaveBeenLastCalledWith(false);
+
+    socket.responses["GetFields"] = { result: "ok", fields: { clock: "19:00" } };
+    socket.failConnect = false;
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(status).toHaveBeenLastCalledWith(true);
+    expect(vendor.getField("clock")).toBe("19:00");
+    expect(vendor.getState()?.clockRunning).toBe(true);
+  });
+
   it("recovers and syncs again after a reconnect", async () => {
     vi.useFakeTimers();
     const socket = new FakeSocket();

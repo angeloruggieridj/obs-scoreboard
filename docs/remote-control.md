@@ -112,7 +112,7 @@ An object with **all 28** keys of `sb::fieldKey(FieldId)` (`clock`, `period`, `h
 
 | `<EventName>` | `eventData` |
 |---|---|
-| `StateChanged` | `{"changed": {"<fieldKey>": "<value>", …}, "clockRunning": bool, "matchEnded": bool}` — `changed` holds **only** the fields whose text changed; after `NewMatch`/`replaceMatch` it holds **all 28** fields (empty ones included) |
+| `StateChanged` | `{"changed": {"<fieldKey>": "<value>", …}, "clockRunning": bool, "matchEnded": bool}` — `changed` holds **only** the fields whose text changed; after `NewMatch`/`replaceMatch` it holds **all 28** fields (empty ones included). It is also emitted when the clock starts or stops, with an empty `changed` (`clockRunning` carries the new state) |
 | `PeriodEnded` | `{"period": int, "label": "<period label>"}` |
 | `MatchEnded` | `{"period": int, "label": "<period label>"}` |
 | `ScoreChanged` | `{"team":"home"\|"away", "score": int, "homeScore": int, "awayScore": int}` |
@@ -145,6 +145,29 @@ The native clients built on this protocol live in [`streamdeck/`](../streamdeck)
 Deck plugin) and [`companion/`](../companion) (Bitfocus Companion module). Both talk to the plugin
 through this vendor only; no extra protocol is added to the plugin.
 
+## Stream Deck
+
+The **ScoreBoard Control** plugin ([`streamdeck/`](../streamdeck), Stream Deck 7.1 or newer) uses only the
+requests and events above.
+
+1. In OBS open **Tools → WebSocket Server Settings**, tick **Enable WebSocket server** (default port `4455`)
+   and, if authentication is on, note the password.
+2. Install the `.streamDeckPlugin` from the release page and drag any **ScoreBoard Control** action onto a key.
+3. In that action's **Connection** section enter the host (default `127.0.0.1`), port and password. They are
+   shared by every key; a change reconnects at once.
+
+Four actions are listed: **Display** (shows values, does nothing on press), **Clock Key**, **Counter** and
+**Match Key**. Each key's text is a template whose `{TOKEN}` placeholders are the 28 `GetFields` keys in
+capitals with `.` written as `_` (`clock` is `{CLOCK}`, `home.score` is `{HOME_SCORE}`, `away.penalty1.time` is
+`{AWAY_PENALTY1_TIME}`). On every connect and reconnect the plugin reads `GetFields`/`GetState` once, then
+follows `StateChanged`, `PeriodEnded`, `MatchEnded` and `ScoreChanged`; it never polls. When the connection is
+lost every key goes blank until it is back.
+
+`EndMatch` has no `confirmed` flag, so the *End match* key needs a second press within 3 seconds
+(it shows `PRESS AGAIN`). `PeriodNext`/`PeriodPrev`/`NewMatch` can answer `confirmation`: the key shows an
+alert and its *Confirmed* option must be ticked. The obs-websocket password is kept in the plugin's global
+settings of Stream Deck, in plain text. More in [`streamdeck/README.md`](../streamdeck/README.md).
+
 ## Web page
 
 Besides obs-websocket, the plugin can serve a page to a browser on the same network. It is **off by default**
@@ -167,6 +190,8 @@ must differ). A request without a valid key gets `401`; a view key that asks for
 | `GET /api/events` | view | a server-sent-events stream: the same object as `/api/state`, sent at once and again after every change (the page polls only every 3 s as a safety net; without `EventSource` it polls every 350 ms) |
 | `GET /font` | view | the clock font of the dock (DSEG7 Classic Bold) |
 | `POST /api/<Name>` | control | the vendor response envelope; `<Name>` is any request of the table above except `GetState` and `GetFields` |
+
+If the page cannot reach OBS (OBS closed, network gone: the event stream fails and three polls in a row fail, about a second later; a host that vanishes silently, such as a pulled cable or a sleeping computer, is noticed after about 8 seconds), it shows a red banner "OBS is not reachable", freezes the clock at the last known value, dims the scoreboard and disables every control (no command is sent). It reconnects by itself, and as soon as a state arrives the banner goes away, the clock resyncs and the buttons return to what the match allows.
 
 The commands go through the same code as the dock and obs-websocket, so a rejection (`rejected`, `confirmation`) is the same
 envelope. On a phone the page can vibrate when a button is pressed (`navigator.vibrate` on Android; Safari on iPhone has no such call, so on iPhone every control is a label with a native switch laid over it: the finger lands on the switch, the system gives a haptic tick and the same tap runs the action. It is a trick Apple can change, so it is not guaranteed); the viewer switches it on or

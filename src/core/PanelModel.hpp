@@ -31,8 +31,6 @@ double shareLeft(Tenths value, Tenths duration, Direction direction);
 
 std::optional<std::vector<int>> parseScoreValues(std::string_view text);
 std::string formatScoreValues(const std::vector<int>& values);
-std::vector<std::string> parseLabelList(std::string_view text);
-std::string formatLabelList(const std::vector<std::string>& labels);
 
 struct PenaltyRow {
     PenaltyId id = 0;

@@ -23,50 +23,55 @@ import {
 	StoppageAddAction,
 	StoppageSetAction,
 } from "./actions";
-import { FeedbackHub } from "./feedback";
+import { FieldCache } from "./fields";
+import { ClockKeyAction, CounterAction, DisplayAction, MatchAction } from "./keyActions";
+import { RepaintLimiter } from "./limiter";
 import { ObsVendorClient, type VendorConfig } from "./vendor";
 
 // Host/port/password are written to the global settings by the property inspector (Task 7.2.6).
 type ConnectionSettings = { host?: string; port?: string | number; password?: string };
 
 const vendor = new ObsVendorClient();
-const hub = new FeedbackHub(vendor);
-hub.start();
+const fields = new FieldCache(vendor, (message) => streamDeck.logger.warn(message));
+fields.start();
 
 // One instance per action id; the @action decorator on each class supplies its manifest UUID.
 const actions: CommandAction[] = [
-	new ClockToggleAction(vendor, hub),
-	new ClockStartAction(vendor, hub),
-	new ClockStopAction(vendor, hub),
-	new ClockResetAction(vendor, hub),
-	new ClockAdjustAction(vendor, hub),
-	new ClockSetAction(vendor, hub),
-	new PeriodNextAction(vendor, hub),
-	new PeriodPrevAction(vendor, hub),
-	new ScoreAction(vendor, hub),
-	new StatAction(vendor, hub),
-	new SetTeamNameAction(vendor, hub),
-	new PenaltyAddAction(vendor, hub),
-	new PenaltyEditAction(vendor, hub),
-	new PenaltyCancelAction(vendor, hub),
-	new PenaltyCancelActiveAction(vendor, hub),
-	new StoppageSetAction(vendor, hub),
-	new StoppageAddAction(vendor, hub),
-	new EndMatchAction(vendor, hub),
-	new NewMatchAction(vendor, hub),
+	new ClockToggleAction(vendor, fields),
+	new ClockStartAction(vendor, fields),
+	new ClockStopAction(vendor, fields),
+	new ClockResetAction(vendor, fields),
+	new ClockAdjustAction(vendor, fields),
+	new ClockSetAction(vendor, fields),
+	new PeriodNextAction(vendor, fields),
+	new PeriodPrevAction(vendor, fields),
+	new ScoreAction(vendor, fields),
+	new StatAction(vendor, fields),
+	new SetTeamNameAction(vendor, fields),
+	new PenaltyAddAction(vendor, fields),
+	new PenaltyEditAction(vendor, fields),
+	new PenaltyCancelAction(vendor, fields),
+	new PenaltyCancelActiveAction(vendor, fields),
+	new StoppageSetAction(vendor, fields),
+	new StoppageAddAction(vendor, fields),
+	new EndMatchAction(vendor, fields),
+	new NewMatchAction(vendor, fields),
 ];
 
 for (const action of actions) streamDeck.actions.registerAction(action);
 
-// Every vendor event repaints the visible keys that show state.
-const refreshTitles = (): void => {
-	for (const action of actions) void action.refreshTitles();
+// The four live keys share one limiter (Elgato allows 10 repaints/s per key) and repaint
+// themselves on fields.onChange (registered in each KeyController).
+const limiter = new RepaintLimiter();
+const logKey = (message: string): void => {
+	streamDeck.logger.warn(message);
 };
-vendor.on("StateChanged", refreshTitles);
-vendor.on("ScoreChanged", refreshTitles);
-// On connect/reconnect the client re-reads GetFields/GetState; repaint so a stopped clock (which
-// emits no StateChanged) still fills the keys (finding 3).
-vendor.onSynced(refreshTitles);
+streamDeck.actions.registerAction(new DisplayAction(vendor, fields, limiter, logKey));
+streamDeck.actions.registerAction(new ClockKeyAction(vendor, fields, limiter, logKey));
+streamDeck.actions.registerAction(new CounterAction(vendor, fields, limiter, logKey));
+streamDeck.actions.registerAction(new MatchAction(vendor, fields, limiter, logKey));
+
+// The actions repaint themselves on fields.onChange (registered in CommandAction).
 
 // The property inspector writes host/port/password to the global settings (Task 7.2.6); reconnect
 // whenever they change, so the user does not have to restart Stream Deck.

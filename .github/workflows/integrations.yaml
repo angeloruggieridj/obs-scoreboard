@@ -24,6 +24,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: npx streamdeck validate com.angeloruggieri.obs-scoreboard.sdPlugin --no-update-check
       - run: npm run pack
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:

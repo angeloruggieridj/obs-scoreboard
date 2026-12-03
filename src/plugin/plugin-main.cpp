@@ -19,8 +19,10 @@
 #include "FileOutput.hpp"
 #include "GlobalSettings.hpp"
 #include "Hotkeys.hpp"
+#include "MatchJson.hpp"
 #include "MatchStateSaver.hpp"
 #include "ObsWebSocketRegistry.hpp"
+#include "PluginState.hpp"
 #include "ScoreboardDock.hpp"
 #include "SelfTest.hpp"
 #include "SportCatalog.hpp"
@@ -131,20 +133,36 @@ MODULE_EXPORT const char* obs_module_description(void) {
 }
 
 // The previous session's match becomes previous-match.json before the saver can write: "Resume"
-// then keeps working after the new session has already started the clock.
-static void rotateLastMatch() {
+// then keeps working after the new session has already started the clock. Returns true only when
+// the previous session left a match that is now previous-match.json (a session without activity
+// writes none, and the older previous-match.json must not be taken for its match).
+static bool rotateLastMatch() {
     const std::string last = moduleConfigPath("last-match.json");
     const std::string previous = moduleConfigPath("previous-match.json");
-    if (last.empty() || previous.empty()) return;
+    if (last.empty() || previous.empty()) return false;
     std::error_code ec;
     const auto lastPath = std::filesystem::u8path(last);
-    if (!std::filesystem::exists(lastPath, ec)) return;
+    if (!std::filesystem::exists(lastPath, ec)) return false;
     std::filesystem::rename(lastPath, std::filesystem::u8path(previous), ec);
-    if (ec) obs_log(LOG_WARNING, "could not keep the previous match: %s", ec.message().c_str());
+    if (ec) {
+        obs_log(LOG_WARNING, "could not keep the previous match: %s", ec.message().c_str());
+        return false;
+    }
+    return true;
+}
+
+// The match saved by the previous session, when it is readable and valid.
+static std::optional<sb::MatchSnapshot> readPreviousMatch() {
+    const auto content = readFile(moduleConfigPath("previous-match.json"));
+    if (!content) return std::nullopt;
+    std::string error;
+    auto snapshot = sb::snapshotFromJson(*content, &error);
+    if (!snapshot) obs_log(LOG_WARNING, "the previous match is unreadable: %s", error.c_str());
+    return snapshot;
 }
 
 bool obs_module_load(void) {
-    rotateLastMatch();
+    const bool previousSessionSaved = rotateLastMatch();
     g_settings.load();
     const sb::SportPreset* sport = sb::findSport(g_settings.prefs().lastSport);
     if (!sport) {
@@ -157,9 +175,26 @@ bool obs_module_load(void) {
         return false;
     }
     g_driver = new ClockDriver(sb::settingsForSport(g_settings.prefs(), *sport));
+    // "When OBS starts": restore before anything listens, so the sinks, the file output, the dock,
+    // the web page and the vendor clients all start from the restored match.
+    bool restored = false;
+    if (g_settings.prefs().startupMode == sb::StartupMode::RestorePrevious) {
+        const auto snapshot = previousSessionSaved ? readPreviousMatch() : std::nullopt;
+        if (sb::startupAction(g_settings.prefs().startupMode, previousSessionSaved,
+                              snapshot.has_value()) == sb::StartupAction::Restore) {
+            g_driver->replaceMatch(sb::MatchEngine::fromSnapshot(*snapshot));
+            g_settings.setLastSport(snapshot->settings.sport.id);
+            restored = true;
+            obs_log(LOG_INFO, "restored the previous match (clock stopped)");
+        } else {
+            obs_log(LOG_INFO, "no previous match to restore, starting a new one");
+        }
+    }
     g_sinks = new FieldSinks();
     g_fileOutput = new FileOutput();
     g_saver = new MatchStateSaver(g_driver, moduleConfigPath("last-match.json"));
+    // A restored match is saved again even if this session never touches it.
+    if (restored) g_saver->armAndSave();
     g_hotkeys = new Hotkeys(g_driver, [](const sb::Command& command) {
         if (g_dock) g_dock->dispatch(command); // the dock may not exist yet, or any more
     });

@@ -30,7 +30,7 @@ constexpr int kMaxOpenConnections = 32;
 constexpr int kRequestTimeoutMs = 8000;
 
 // The texts the page shows, by locale key.
-constexpr std::array<const char*, 36> kPageKeys = {
+constexpr std::array<const char*, 37> kPageKeys = {
     "Dock.Start",
     "Dock.Stop",
     "Dock.Reset",
@@ -62,6 +62,7 @@ constexpr std::array<const char*, 36> kPageKeys = {
     "Reason.penalty.notFound",
     "Reason.plugin.shuttingDown",
     "Web.Lost",
+    "Web.LostBanner",
     "Web.ViewOnly",
     "Web.Control",
     "Web.Vibration",

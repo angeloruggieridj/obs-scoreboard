@@ -844,6 +844,8 @@ void Run::checkWebRemote() {
               "the view page is wrong");
         const std::string controlPage = exchange("GET", "/?k=" + control, "");
         check(has(controlPage, "CONTROL=true"), "the control page is wrong");
+        check(has(controlPage, "id=\"lostbanner\"") && has(controlPage, "\"Web.LostBanner\":\""),
+              "the page lacks the OBS-unreachable banner or its text");
         const std::string state = exchange("GET", "/api/state?k=" + view, "");
         check(status(state) == "HTTP/1.1 200" && has(state, "\"result\":\"ok\"") &&
                   has(state, "\"control\":false"),
@@ -1143,6 +1145,17 @@ void Run::checkVendorApi() {
         })) {
         vendorApi_ = false;
         fail("vendorApi: StateChanged did not carry exactly the changed field");
+    }
+
+    // --- Stopping the clock changes no text, yet clients must learn clockRunning=false. ---
+    driver_->apply(sb::cmd::ClockStart{});
+    fake.events_.clear();
+    driver_->apply(sb::cmd::ClockStop{});
+    if (!hasEvent("StateChanged", [](const nlohmann::json& j) {
+            return j["clockRunning"] == false && j["changed"].is_object();
+        })) {
+        vendorApi_ = false;
+        fail("vendorApi: stopping the clock did not publish StateChanged");
     }
 
     // --- MatchEnded once; a new match does not re-announce the old events. ---

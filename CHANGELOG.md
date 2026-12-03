@@ -7,9 +7,36 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-03
+
+Stream Deck keys you set up yourself, with live values, and the option to pick the match up where OBS left it.
+
 ### Added
 
+- **Restore the previous match at start (option).** *Settings → Match control → When OBS starts* lets you choose between starting a new match (default) and restoring the match of the previous session: scores, period, fouls, penalties, events and the clock value come back with the clock stopped, since it cannot count the time OBS was closed. A session that saved nothing, or an unreadable file, starts a new match.
+- **Stream Deck: configurable keys with live values.** Four actions under *ScoreBoard Control* (Display, Clock Key, Counter, Match Key) draw the live clock, score, period, fouls or penalties on the key and run the matching command.
+- **Display-only keys**: the Display action shows values and does nothing when pressed.
+- **`{TOKEN}` placeholders** in the key text (`{CLOCK}`, `{HOME_SCORE}`, `{AWAY_PENALTY1_TIME}`, ...), with an *Insert value* menu and a live preview; a `+1 HOME GOAL` key is a Counter with team home, stat score, delta +1.
+- A key that ends the match needs a second press within 3 seconds; with OBS not connected every key goes blank instead of showing a wrong value.
+- **Marketplace readiness**: store-ready manifest, icons and localization, `streamdeck validate` in CI, and the `.streamDeckPlugin` attached to each release with its SHA-256. The plugin version comes from the release tag. See [streamdeck/README.md](streamdeck/README.md).
 - **Project website** at <https://angeloruggieridj.github.io/obs-scoreboard/> (English and Italian), published from `site/`.
+
+### Fixed
+
+- The remote web page now shows when OBS is not reachable (for example OBS was closed): a red banner appears at the top, the clock stops at the last known value instead of counting on, the page is dimmed and, with the control link, every button is disabled. Everything returns by itself when OBS answers again.
+- The Stream Deck score key always showed the home score, whichever team it was set to.
+- The Stream Deck shots and fouls keys showed nothing.
+- Stream Deck keys (and every vendor client) now follow the clock starting and stopping: the Clock key no longer stays green after a pause until another value changes.
+
+### Changed
+
+- **Period labels are suffixes.** *Period suffix* and *Overtime suffix* (Match settings) are added after the period number: `T` shows 1T, 2T and `TS` shows 1TS, 2TS. An empty overtime suffix still shows OT, OT2. Label lists saved by earlier versions are converted to a suffix when every label is the number plus the same text (`1T, 2T` becomes `T`); otherwise the suffix is empty.
+- Settings > Remote no longer shows the note about the link and the missing encryption at the bottom of the page.
+- The 19 single-purpose Stream Deck actions are hidden from the action list but keep working, so existing profiles are not broken.
+
+### Compatibility
+
+OBS Studio 30.0 or newer, as before; also tested on OBS 33.0.0. The Stream Deck plugin needs Stream Deck 7.1 or newer.
 
 ## [1.1.0] - 2026-10-21
 

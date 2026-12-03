@@ -16,6 +16,9 @@ class MatchStateSaver : public QObject {
 public:
     MatchStateSaver(ClockDriver* driver, std::string path, QObject* parent = nullptr);
     void arm();
+    // Arms and schedules a write of the current match: a match restored at start must reach
+    // last-match.json even if the session never touches it, so the next start can restore it too.
+    void armAndSave();
     void flush(); // writes now if there is something unsaved
 
 private:
