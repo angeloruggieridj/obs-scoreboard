@@ -7,6 +7,10 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-03
+
+Stream Deck keys you set up yourself, with live values, and the option to pick the match up where OBS left it.
+
 ### Added
 
 - **Restore the previous match at start (option).** *Settings → Match control → When OBS starts* lets you choose between starting a new match (default) and restoring the match of the previous session: scores, period, fouls, penalties, events and the clock value come back with the clock stopped, since it cannot count the time OBS was closed. A session that saved nothing, or an unreadable file, starts a new match.
@@ -29,6 +33,10 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - **Period labels are suffixes.** *Period suffix* and *Overtime suffix* (Match settings) are added after the period number: `T` shows 1T, 2T and `TS` shows 1TS, 2TS. An empty overtime suffix still shows OT, OT2. Label lists saved by earlier versions are converted to a suffix when every label is the number plus the same text (`1T, 2T` becomes `T`); otherwise the suffix is empty.
 - Settings > Remote no longer shows the note about the link and the missing encryption at the bottom of the page.
 - The 19 single-purpose Stream Deck actions are hidden from the action list but keep working, so existing profiles are not broken.
+
+### Compatibility
+
+OBS Studio 30.0 or newer, as before; also tested on OBS 33.0.0. The Stream Deck plugin needs Stream Deck 7.1 or newer.
 
 ## [1.1.0] - 2026-10-21
 
