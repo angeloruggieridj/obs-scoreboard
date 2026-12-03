@@ -74,7 +74,8 @@ TEST_CASE("suffixes are trimmed and length-limited") {
     CHECK(sanitizePeriodSuffix("a,b") == "a,b");
     CHECK(sanitizePeriodSuffix("123456789") == "12345678");
     // Limit counts characters, not bytes: 8 two-byte characters are kept whole.
-    CHECK(sanitizePeriodSuffix("\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8") ==
+    CHECK(sanitizePeriodSuffix(
+              "\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8") ==
           "\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8\xC3\xA8");
     PeriodConfig c = soccer();
     c.regulationSuffix = "  T  ";

@@ -144,29 +144,29 @@ std::string prefsToJson(const GlobalPrefs& prefs) {
     json stored = json::object();
     for (const auto& entry : prefs.sportSettings)
         stored[entry.first] = json::parse(settingsToJson(entry.second));
-    return json{{"version", kPrefsJsonVersion},
-                {"lastSport", prefs.lastSport},
-                {"scoreColor", prefs.scoreColor},
-                {"sportChosen", prefs.sportChosen},
-                {"foulColor", prefs.foulColor},
-                {"fileOutputEnabled", prefs.fileOutputEnabled},
-                {"fileOutputDir", prefs.fileOutputDir},
-                {"updateCheck", prefs.updateCheck},
-                {"comfortableDock", prefs.comfortableDock},
-                {"homeColor", prefs.homeColor},
-                {"awayColor", prefs.awayColor},
-                {"periodBar", barKey(prefs.periodBar)},
-                {"periodBarColor", prefs.periodBarColor},
-                {"clockColor", clockColorToJson(prefs.clockColor)},
-                {"remoteMode", prefs.remoteMode == RemoteMode::Control
-                                   ? "control"
-                                   : (prefs.remoteMode == RemoteMode::View ? "view" : "off")},
-                {"remotePort", prefs.remotePort},
-                {"remoteViewKey", prefs.remoteViewKey},
-                {"remoteControlKey", prefs.remoteControlKey},
-                {"startupMode",
-                 prefs.startupMode == StartupMode::RestorePrevious ? "restore" : "new"},
-                {"sportSettings", stored}}
+    return json{
+        {"version", kPrefsJsonVersion},
+        {"lastSport", prefs.lastSport},
+        {"scoreColor", prefs.scoreColor},
+        {"sportChosen", prefs.sportChosen},
+        {"foulColor", prefs.foulColor},
+        {"fileOutputEnabled", prefs.fileOutputEnabled},
+        {"fileOutputDir", prefs.fileOutputDir},
+        {"updateCheck", prefs.updateCheck},
+        {"comfortableDock", prefs.comfortableDock},
+        {"homeColor", prefs.homeColor},
+        {"awayColor", prefs.awayColor},
+        {"periodBar", barKey(prefs.periodBar)},
+        {"periodBarColor", prefs.periodBarColor},
+        {"clockColor", clockColorToJson(prefs.clockColor)},
+        {"remoteMode", prefs.remoteMode == RemoteMode::Control
+                           ? "control"
+                           : (prefs.remoteMode == RemoteMode::View ? "view" : "off")},
+        {"remotePort", prefs.remotePort},
+        {"remoteViewKey", prefs.remoteViewKey},
+        {"remoteControlKey", prefs.remoteControlKey},
+        {"startupMode", prefs.startupMode == StartupMode::RestorePrevious ? "restore" : "new"},
+        {"sportSettings", stored}}
         .dump(2, ' ', false, json::error_handler_t::replace);
 }
 

@@ -152,7 +152,8 @@ void VendorApi::onFieldsChanged(const sb::FieldValues& fields) {
 
 void VendorApi::onRunningChanged() {
     // Starting/stopping the clock changes no text, so fieldsChanged may not fire: tell the clients
-    // with an empty `changed`. Skipped while a match is replaced (onMatchReplaced sends the full state).
+    // with an empty `changed`. Skipped while a match is replaced (onMatchReplaced sends the full
+    // state).
     if (!driver_ || driver_->isReplacingMatch()) return;
     sendEvent("StateChanged",
               sb::vendorStateChangedJson(previousFields_, previousFields_,

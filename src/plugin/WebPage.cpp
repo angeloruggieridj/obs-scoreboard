@@ -239,7 +239,8 @@ function paintTeam(side,s){
 
 )HTML";
 
-constexpr char kScriptB[] = R"HTML(/* ---- the border of the clock card as the progress of the period ---- */
+constexpr char kScriptB[] =
+    R"HTML(/* ---- the border of the clock card as the progress of the period ---- */
 function paintBar(K){
   var card=$("card"),w=card.clientWidth,h=card.clientHeight,r=6,d=3;
   var svg=$("prog"),bar=$("bar");
@@ -364,7 +365,8 @@ document.title="ScoreBoard";badge();openStream();poll();requestAnimationFrame(fr
 </script></body></html>
 )HTML";
 
-// One MSVC string literal may not pass about 16380 bytes: keep every piece well under, split before it grows.
+// One MSVC string literal may not pass about 16380 bytes: keep every piece well under, split before
+// it grows.
 static_assert(sizeof(kStyle) < 15000 && sizeof(kScriptA) < 15000 && sizeof(kScriptB) < 15000,
               "a page literal is near the MSVC limit: split it");
 
